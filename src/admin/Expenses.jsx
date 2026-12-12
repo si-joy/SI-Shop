@@ -1,3 +1,4 @@
+import DateField from "../components/DateField";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Megaphone, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
 
@@ -120,8 +121,7 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
         <div className={`grid gap-4 ${multiDay && !expense ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           <label className="block font-semibold text-secondary">
             {multiDay && !expense ? "From" : "Date"}
-            <input
-              type="date"
+            <DateField
               required
               max={isoDay()}
               value={form.expense_date}
@@ -132,8 +132,7 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
           {multiDay && !expense && (
             <label className="block font-semibold text-secondary">
               To
-              <input
-                type="date"
+              <DateField
                 required
                 min={form.expense_date}
                 max={isoDay()}

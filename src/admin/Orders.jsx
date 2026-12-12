@@ -1,3 +1,4 @@
+import DateField from "../components/DateField";
 
 import {
   useCallback,
@@ -540,16 +541,14 @@ const data = await response.json().catch(() => null);
 
             {dateRange === "custom" && (
               <div className="col-span-2 grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                <input
-                  type="date"
+                <DateField
                   value={dateFrom}
                   max={dateTo || undefined}
                   onChange={(event) => setDateFrom(event.target.value)}
                   aria-label="From date"
                   className="min-w-0 rounded-xl border border-line bg-background px-3 py-2.5 text-sm font-semibold text-secondary outline-none"
                 />
-                <input
-                  type="date"
+                <DateField
                   value={dateTo}
                   min={dateFrom || undefined}
                   onChange={(event) => setDateTo(event.target.value)}

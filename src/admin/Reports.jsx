@@ -29,31 +29,68 @@ function downloadCsv(report) {
   URL.revokeObjectURL(url);
 }
 
-// SIMPLE DAILY PROFIT BAR CHART
 function DailyChart({ daily }) {
-  const max = Math.max(1, ...daily.map((d) => Math.abs(d.netProfit)));
+  const [selected, setSelected] = useState(null);
+  if (!daily.length) return <p className="mt-4 text-sm text-muted">No daily figures for this period.</p>;
+
+  const values = daily.map((row) => Number(row.netProfit));
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values) || (low === 0 ? 1 : 0);
+  const x = (index) => daily.length === 1 ? 50 : index * 100 / (daily.length - 1);
+  const y = (value) => 6 + (high - value) / (high - low) * 88;
+  const points = values.map((value, index) => x(index) + "," + y(value)).join(" ");
+  const index = Math.min(selected ?? daily.length - 1, daily.length - 1);
+  const day = daily[index];
+  const ticks = [...new Set([high, low < 0 && high > 0 ? 0 : (high + low) / 2, low])];
+  const dateLabels = [...new Set([0, Math.floor((daily.length - 1) / 2), daily.length - 1])];
+
+  function inspect(event) {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const fraction = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+    setSelected(Math.round(fraction * (daily.length - 1)));
+  }
 
   return (
-    <div className="flex h-44 items-center gap-1 overflow-x-auto pb-1">
-      {daily.map((d) => {
-        const height = Math.max(2, (Math.abs(d.netProfit) / max) * 80);
-        const negative = d.netProfit < 0;
-        return (
-          <div
-            key={d.day}
-            title={`${shortDay(d.day)}: ${formatMoney(d.netProfit)}`}
-            className="flex h-full min-w-[10px] flex-1 flex-col items-center justify-center"
-          >
-            <div className="flex h-1/2 w-full items-end">
-              {!negative && <div className="w-full rounded-t bg-green-500" style={{ height: `${height}%` }} />}
-            </div>
-            <div className="flex h-1/2 w-full items-start border-t border-line">
-              {negative && <div className="w-full rounded-b bg-red-400" style={{ height: `${height}%` }} />}
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    <figure className="mt-5">
+      <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <time className="text-sm font-semibold" dateTime={day.day}>{shortDay(day.day)}</time>
+        <strong className={profitClass(day.netProfit) + " tabular-nums"}>
+          {day.netProfit < 0 ? "Net loss" : "Net profit"} · {formatMoney(Math.abs(day.netProfit))}
+        </strong>
+      </figcaption>
+      <div className="flex gap-2">
+        <div className="relative shrink-0 text-right text-xs text-muted">
+          {ticks.map((tick) => <div key={tick} className="relative invisible h-0 px-1">{formatMoney(tick)}</div>)}
+          {ticks.map((tick) => <span key={tick} className="absolute right-0 -translate-y-1/2 whitespace-nowrap" style={{ top: y(tick) + "%" }}>{formatMoney(tick)}</span>)}
+        </div>
+        <div className="relative h-52 min-w-0 flex-1 cursor-crosshair rounded-md text-primary focus-visible:outline-2"
+          role="slider" tabIndex={0} aria-label="Inspect daily net profit" aria-valuemin={1} aria-valuemax={daily.length}
+          aria-valuenow={index + 1} aria-valuetext={shortDay(day.day) + ", " + formatMoney(day.netProfit)}
+          onPointerMove={inspect} onPointerDown={inspect}
+          onKeyDown={(event) => {
+            const positions = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: daily.length - 1 };
+            if (!(event.key in positions)) return;
+            event.preventDefault();
+            setSelected(Math.max(0, Math.min(daily.length - 1, positions[event.key])));
+          }}>
+          <svg aria-hidden="true" className="h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <defs><linearGradient id="profit-fill" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stopColor="var(--brand-primary)" stopOpacity=".33" />
+              <stop offset="1" stopColor="var(--brand-primary)" stopOpacity=".05" />
+            </linearGradient></defs>
+            {ticks.map((tick) => <line key={tick} x1="0" x2="100" y1={y(tick)} y2={y(tick)} stroke="var(--border-color)" strokeDasharray={tick === 0 ? undefined : "4 5"} vectorEffect="non-scaling-stroke" />)}
+            <polygon points={x(0) + "," + y(0) + " " + points + " " + x(daily.length - 1) + "," + y(0)} fill="url(#profit-fill)" />
+            <polyline points={points} fill="none" stroke="var(--brand-primary)" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <line x1={x(index)} x2={x(index)} y1="0" y2="100" stroke="var(--brand-primary)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span aria-hidden="true" className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface shadow" style={{ left: x(index) + "%", top: y(values[index]) + "%", background: "var(--brand-primary)" }} />
+        </div>
+      </div>
+      <div className="mt-2 flex justify-between text-xs text-muted">
+        {dateLabels.map((i) => <span key={i}>{shortDay(daily[i].day)}</span>)}
+      </div>
+      <p className="mt-4 text-xs text-muted">Hover, tap, or use the arrow keys to see a day's amount.</p>
+    </figure>
   );
 }
 
@@ -267,16 +304,10 @@ export default function Reports() {
                 </section>
 
                 {/* DAILY CHART */}
-                <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm lg:col-span-2">
+                <section className="self-start rounded-2xl border border-line bg-surface p-6 shadow-sm lg:col-span-2">
                   <h2 className="text-lg font-extrabold">Daily net profit</h2>
-                  <p className="mt-1 text-xs text-muted">Green = profit, red = loss. Hover a bar for the amount.</p>
-                  <div className="mt-4">
-                    <DailyChart daily={report.daily} />
-                  </div>
-                  <div className="mt-1 flex justify-between text-[11px] text-muted">
-                    <span>{shortDay(report.from)}</span>
-                    <span>{shortDay(report.to)}</span>
-                  </div>
+                  <p className="mt-1 text-sm text-muted">{report.from} – {report.to}</p>
+                  <DailyChart daily={report.daily} />
                 </section>
               </div>
 

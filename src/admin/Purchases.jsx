@@ -1,3 +1,4 @@
+import DateField from "../components/DateField";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, Plus, RefreshCw, Trash2, Truck } from "lucide-react";
@@ -109,7 +110,7 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
           </label>
           <label className="block font-semibold text-secondary">
             Purchase date
-            <input type="date" required value={date} onChange={(event) => setDate(event.target.value)} className={inputClass} />
+            <DateField required value={date} onChange={(event) => setDate(event.target.value)} className={inputClass} />
           </label>
           <label className="block font-semibold text-secondary">
             Memo / invoice no.

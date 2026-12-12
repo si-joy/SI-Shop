@@ -104,7 +104,7 @@ export default function Account() {
   if (account === undefined) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="animate-spin text-slate-400" size={28} />
+        <Loader2 className="animate-spin text-muted" size={28} />
       </main>
     );
   }
@@ -334,20 +334,20 @@ function AuthForm({ onLogin }) {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:px-4 sm:py-3 sm:text-sm";
+    "w-full rounded-xl border border-field bg-surface px-3.5 py-2.5 text-base outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25 sm:px-4 sm:py-3 sm:text-sm";
 
   const tabClass = (active) =>
     `flex-1 rounded-lg py-2.5 text-sm font-semibold transition ${
-      active ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+      active ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-secondary"
     }`;
 
   return (
-    <main className="flex min-h-[75vh] items-start justify-center bg-slate-50 px-3 py-5 sm:items-center sm:px-4 sm:py-14">
+    <main className="flex min-h-[75vh] items-start justify-center bg-background px-3 py-5 sm:items-center sm:px-4 sm:py-14">
       <form
         onSubmit={submit}
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:rounded-3xl sm:p-9"
+        className="w-full max-w-md rounded-2xl border border-line bg-surface p-5 sm:rounded-3xl sm:p-9"
       >
-        <div className="flex gap-1 rounded-xl bg-slate-100 p-1" role="tablist">
+        <div className="flex gap-1 rounded-xl bg-subtle p-1" role="tablist">
           <button
             type="button"
             role="tab"
@@ -368,10 +368,10 @@ function AuthForm({ onLogin }) {
           </button>
         </div>
 
-        <h1 className="mt-5 text-xl font-bold text-slate-900 sm:mt-6 sm:text-2xl">
+        <h1 className="mt-5 text-xl font-bold text-foreground sm:mt-6 sm:text-2xl">
           {isSignup ? "Create your account" : "Welcome back"}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-muted">
           {isSignup
             ? "Track all your orders in one place."
             : "Log in with your mobile number and password."}
@@ -379,7 +379,7 @@ function AuthForm({ onLogin }) {
 
         {isSignup && (
           <>
-            <label htmlFor="auth-name" className="mt-5 block text-sm font-semibold text-slate-700">
+            <label htmlFor="auth-name" className="mt-5 block text-sm font-semibold text-secondary">
               Your name
             </label>
             <input
@@ -396,7 +396,7 @@ function AuthForm({ onLogin }) {
 
         <label
           htmlFor="auth-phone"
-          className={`${isSignup ? "mt-3.5" : "mt-5"} block text-sm font-semibold text-slate-700`}
+          className={`${isSignup ? "mt-3.5" : "mt-5"} block text-sm font-semibold text-secondary`}
         >
           Mobile number
         </label>
@@ -412,7 +412,7 @@ function AuthForm({ onLogin }) {
           className={`mt-1.5 ${inputClass}`}
         />
 
-        <label htmlFor="auth-password" className="mt-3.5 block text-sm font-semibold text-slate-700">
+        <label htmlFor="auth-password" className="mt-3.5 block text-sm font-semibold text-secondary">
           {isSignup ? "Choose a password (min 6 characters)" : "Password"}
         </label>
         <div className="relative mt-1.5">
@@ -429,13 +429,13 @@ function AuthForm({ onLogin }) {
             type="button"
             onClick={() => setShowPassword((value) => !value)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-secondary"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
 
-        {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
+        {error && <p className="mt-3 text-sm font-semibold text-danger">{error}</p>}
 
         <button
           type="submit"
@@ -446,21 +446,21 @@ function AuthForm({ onLogin }) {
           {isSignup ? "Create account" : "Log in"}
         </button>
 
-        <p className="mt-5 text-center text-sm text-slate-500">
+        <p className="mt-5 text-center text-sm text-muted">
           {isSignup ? "Already have an account? " : "New here? "}
           <button
             type="button"
             onClick={() => switchMode(isSignup ? "login" : "signup")}
-            className="font-semibold text-indigo-600"
+            className="font-semibold text-brand"
           >
             {isSignup ? "Log in" : "Create an account"}
           </button>
         </p>
 
         {!isSignup && SUPPORT_PHONE && (
-          <p className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">
+          <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
             Forgot your password? Call{" "}
-            <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-indigo-600">
+            <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-brand">
               {SUPPORT_PHONE}
             </a>{" "}
             and we will set a new one.

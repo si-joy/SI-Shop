@@ -1,3 +1,4 @@
+import DateField from "../components/DateField";
 import { CalendarDays } from "lucide-react";
 import { presetRange, rangePresets } from "../lib/dates";
 
@@ -25,8 +26,7 @@ export default function DateRangePicker({ value, onChange }) {
         </select>
       </label>
 
-      <input
-        type="date"
+      <DateField
         value={from}
         max={to}
         aria-label="From date"
@@ -34,8 +34,7 @@ export default function DateRangePicker({ value, onChange }) {
         className="w-full min-w-0 rounded-xl border border-line bg-surface px-2 py-2.5 text-sm outline-none focus:border-indigo-500 sm:w-auto sm:px-3"
       />
       <span className="hidden text-sm text-muted sm:inline">to</span>
-      <input
-        type="date"
+      <DateField
         value={to}
         min={from}
         aria-label="To date"

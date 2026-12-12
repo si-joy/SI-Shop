@@ -1,3 +1,4 @@
+import { catalogImageTransform } from "../../shared/catalog-image.js";
 // SMALLER, FASTER IMAGES
 // Cloudinary can resize and compress an image on the fly: we add
 // "f_auto,q_auto,w_<width>" to the address. f_auto sends WebP/AVIF to browsers
@@ -7,6 +8,10 @@ export function optimizeImage(url, width = 600) {
   const value = String(url || "");
   if (!value.includes("res.cloudinary.com") || !value.includes("/image/upload/")) {
     return value;
+  }
+  const compressed = "/image/upload/" + catalogImageTransform + "/";
+  if (value.includes(compressed)) {
+    return value.replace(compressed, "/image/upload/" + catalogImageTransform.replace("w_1600", "w_" + Math.min(1600, Math.round(width))) + "/");
   }
   // already transformed
   if (/\/image\/upload\/[^/]*(f_auto|q_auto|w_\d)/.test(value)) return value;

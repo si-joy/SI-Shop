@@ -57,7 +57,7 @@ const emptyProduct = {
 };
 
 const inputClass =
-  "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+  "mt-2 w-full rounded-xl border border-field bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted outline-none focus:border-brand focus:ring-2 focus:ring-brand/25";
 
 import { API_URL } from "../lib/api";
 
@@ -534,8 +534,8 @@ export default function ProductForm() {
   if (id && productsLoading) {
     return (
       <main className="p-10">
-        <div className="flex items-center gap-3 text-slate-600">
-          <span className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-100 border-t-blue-600" />
+        <div className="flex items-center gap-3 text-secondary">
+          <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-brand" />
           Loading product...
         </div>
       </main>
@@ -549,7 +549,7 @@ export default function ProductForm() {
         {productsError && (
           <p
             role="alert"
-            className="mb-4 text-red-600"
+            className="mb-4 text-danger"
           >
             {productsError}
           </p>
@@ -561,7 +561,7 @@ export default function ProductForm() {
 
         <Link
           to="/admin/products"
-          className="mt-4 inline-block text-indigo-600"
+          className="mt-4 inline-block text-brand"
         >
           Back to Products
         </Link>
@@ -583,23 +583,23 @@ export default function ProductForm() {
       : 0;
 
   return (
-    <main className="px-3 py-3 sm:p-8 lg:p-10">
+    <main className="text-foreground px-3 py-3 sm:p-8 lg:p-10">
       <div className="mx-auto max-w-5xl">
 
         {/* HEADER */}
         <Link
           to="/admin/products"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-brand"
         >
           <ArrowLeft size={17} />
           Back to Products
         </Link>
 
-        <h1 className="mt-4 text-3xl font-extrabold text-slate-900">
+        <h1 className="mt-4 text-3xl font-extrabold text-foreground">
           {id ? "Edit Product" : "Add Product"}
         </h1>
 
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-muted">
           Add product details, description,
           images, pricing and stock.
         </p>
@@ -614,16 +614,16 @@ export default function ProductForm() {
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700"
+              className="rounded-xl border border-danger/35 bg-danger-soft p-4 text-sm font-semibold text-danger"
             >
               {error}
             </div>
           )}
 
           {/* BASIC INFORMATION */}
-          <section className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2">
+          <section className="grid gap-5 rounded-2xl border border-line bg-surface p-6 shadow-sm sm:grid-cols-2">
 
-            <h2 className="text-lg font-extrabold text-slate-900 sm:col-span-2">
+            <h2 className="text-lg font-extrabold text-foreground sm:col-span-2">
               Basic Information
             </h2>
 
@@ -675,7 +675,7 @@ export default function ProductForm() {
               <datalist id="si-product-categories">
                 {[...new Set(products.map(p => p.category?.trim()).filter(Boolean))].sort().map(c => <option key={c} value={c} />)}
               </datalist>
-              <span className="mt-2 block text-xs text-slate-500">New categories appear in the shop after an active product is saved. Leave blank for Uncategorized.</span>
+              <span className="mt-2 block text-xs text-muted">New categories appear in the shop after an active product is saved. Leave blank for Uncategorized.</span>
             </label>
             {/* SHORT DESCRIPTION */}
             <label className="block text-sm font-semibold sm:col-span-2">
@@ -698,11 +698,11 @@ export default function ProductForm() {
             {/* FULL DESCRIPTION */}
             <div className="min-w-0 sm:col-span-2">
 
-              <label className="block text-sm font-bold text-slate-900">
+              <label className="block text-sm font-bold text-foreground">
                 Full Description
               </label>
 
-              <p className="mb-4 mt-2 text-xs font-normal leading-6 text-slate-500">
+              <p className="mb-4 mt-2 text-xs font-normal leading-6 text-muted">
                 Add headings, bold text, lists and
                 images to create a detailed product
                 description.
@@ -726,9 +726,9 @@ export default function ProductForm() {
           </section>
 
           {/* PRICING */}
-          <section className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-3">
+          <section className="grid gap-5 rounded-2xl border border-line bg-surface p-6 shadow-sm sm:grid-cols-3">
 
-            <h2 className="text-lg font-extrabold text-slate-900 sm:col-span-3">
+            <h2 className="text-lg font-extrabold text-foreground sm:col-span-3">
               Pricing & Stock
             </h2>
 
@@ -831,9 +831,9 @@ export default function ProductForm() {
             </label>
 
             {/* DISCOUNT */}
-            <p className="text-sm text-slate-500 sm:col-span-3">
+            <p className="text-sm text-muted sm:col-span-3">
               Automatic Discount:{" "}
-              <strong className="text-indigo-600">
+              <strong className="text-brand">
                 {discount}%
               </strong>
             </p>
@@ -841,14 +841,14 @@ export default function ProductForm() {
           </section>
 
           {/* PRODUCT IMAGES */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
 
             <div className="mb-6">
-              <h2 className="text-lg font-extrabold text-slate-900">
+              <h2 className="text-lg font-extrabold text-foreground">
                 Product Images
               </h2>
 
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-muted">
                 Upload your main product image
                 and up to 4 gallery images.
                 JPG, PNG and WebP supported.
@@ -860,7 +860,7 @@ export default function ProductForm() {
 
               {/* MAIN IMAGE */}
               <div>
-                <h3 className="mb-3 text-sm font-bold text-slate-900">
+                <h3 className="mb-3 text-sm font-bold text-foreground">
                   Main Product Image *
                 </h3>
 
@@ -876,7 +876,7 @@ export default function ProductForm() {
                 />
 
                 {form.image ? (
-                  <div className="relative overflow-hidden rounded-2xl border border-indigo-200 bg-slate-50 p-3">
+                  <div className="relative overflow-hidden rounded-2xl border border-line bg-subtle p-3">
 
                     <img
                       src={optimizeImage(form.image, 500)}
@@ -888,7 +888,7 @@ export default function ProductForm() {
 
                       <label
                         htmlFor="main-product-upload"
-                        className={`cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white ${
+                        className={`cursor-pointer rounded-lg bg-action px-4 py-2 text-xs font-bold text-white ${
                           busy
                             ? "pointer-events-none opacity-50"
                             : ""
@@ -903,7 +903,7 @@ export default function ProductForm() {
                           setField("image", "")
                         }
                         disabled={busy || descriptionUploading}
-                        className="flex items-center gap-1 rounded-lg bg-red-50 px-4 py-2 text-xs font-bold text-red-600 disabled:opacity-50"
+                        className="flex items-center gap-1 rounded-lg bg-danger-soft px-4 py-2 text-xs font-bold text-danger disabled:opacity-50"
                       >
                         <Trash2 size={14} />
                         Remove
@@ -914,25 +914,25 @@ export default function ProductForm() {
                 ) : (
                   <label
                     htmlFor="main-product-upload"
-                    className={`flex min-h-[260px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/60 px-5 py-8 text-center transition hover:border-indigo-500 hover:bg-indigo-50 ${
+                    className={`flex min-h-[260px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-field bg-subtle px-5 py-8 text-center transition hover:border-brand hover:bg-hover ${
                       busy
                         ? "pointer-events-none opacity-50"
                         : "cursor-pointer"
                     }`}
                   >
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-indigo-600 shadow-sm">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface text-brand shadow-sm">
                       <ImagePlus size={30} />
                     </div>
 
-                    <p className="mt-4 text-sm font-extrabold text-slate-900">
+                    <p className="mt-4 text-sm font-extrabold text-foreground">
                       Click to Upload Main Image
                     </p>
 
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-xs text-muted">
                       JPG, PNG or WebP
                     </p>
 
-                    <span className="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-sm">
+                    <span className="mt-5 rounded-xl bg-action px-5 py-3 text-xs font-bold text-white shadow-sm">
                       Choose Image
                     </span>
                   </label>
@@ -941,7 +941,7 @@ export default function ProductForm() {
 
               {/* GALLERY IMAGES */}
               <div>
-                <h3 className="mb-3 text-sm font-bold text-slate-900">
+                <h3 className="mb-3 text-sm font-bold text-foreground">
                   Product Gallery ({form.images.length}/4)
                 </h3>
 
@@ -961,25 +961,25 @@ export default function ProductForm() {
 
                 <label
                   htmlFor="gallery-product-upload"
-                  className={`flex min-h-[260px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50 ${
+                  className={`flex min-h-[260px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-field bg-subtle px-5 py-8 text-center transition hover:border-brand hover:bg-hover ${
                     busy || form.images.length >= 4
                       ? "pointer-events-none cursor-not-allowed opacity-50"
                       : "cursor-pointer"
                   }`}
                 >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-indigo-600 shadow-sm">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface text-brand shadow-sm">
                     <ImagePlus size={30} />
                   </div>
 
-                  <p className="mt-4 text-sm font-extrabold text-slate-900">
+                  <p className="mt-4 text-sm font-extrabold text-foreground">
                     Add Gallery Images
                   </p>
 
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-muted">
                     Select up to 4 product images
                   </p>
 
-                  <span className="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-sm">
+                  <span className="mt-5 rounded-xl bg-action px-5 py-3 text-xs font-bold text-white shadow-sm">
                     Choose Images
                   </span>
                 </label>
@@ -996,7 +996,7 @@ export default function ProductForm() {
                         <img
                           src={optimizeImage(src, 240)}
                           alt={`Gallery ${index + 1}`}
-                          className="aspect-square w-full rounded-xl border border-slate-200 object-cover"
+                          className="aspect-square w-full rounded-xl border border-line object-cover"
                         />
 
                         <button
@@ -1023,7 +1023,7 @@ export default function ProductForm() {
             {busy && (
               <p
                 role="status"
-                className="mt-5 rounded-lg bg-indigo-50 p-3 text-sm font-semibold text-indigo-600"
+                className="mt-5 rounded-lg bg-hover p-3 text-sm font-semibold text-brand"
               >
                 {uploadProgress > 0
                   ? `Uploading image to Cloudinary: ${uploadProgress}%`
@@ -1033,14 +1033,14 @@ export default function ProductForm() {
 
             {busy && uploadProgress > 0 && (
               <div
-                className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"
+                className="mt-2 h-2 overflow-hidden rounded-full bg-subtle"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={uploadProgress}
               >
                 <div
-                  className="h-full rounded-full bg-indigo-600 transition-all"
+                  className="h-full rounded-full bg-action transition-all"
                   style={{
                     width: `${uploadProgress}%`,
                   }}
@@ -1051,9 +1051,9 @@ export default function ProductForm() {
           </section>
 
           {/* VISIBILITY */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
 
-            <h2 className="text-lg font-extrabold text-slate-900">
+            <h2 className="text-lg font-extrabold text-foreground">
               Visibility & Badges
             </h2>
 
@@ -1078,7 +1078,7 @@ export default function ProductForm() {
                         event.target.checked
                       )
                     }
-                    className="h-4 w-4 accent-indigo-600"
+                    className="h-4 w-4 accent-action"
                   />
 
                   {label}
@@ -1093,7 +1093,7 @@ export default function ProductForm() {
 
             <Link
               to="/admin/products"
-              className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-600"
+              className="rounded-xl border border-line px-6 py-3 text-sm font-bold text-secondary"
             >
               Cancel
             </Link>
@@ -1101,7 +1101,7 @@ export default function ProductForm() {
             <button
               type="submit"
               disabled={busy || descriptionUploading}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-action px-6 py-3 text-sm font-bold text-white transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Save size={17} />
 

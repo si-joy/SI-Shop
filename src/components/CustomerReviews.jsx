@@ -357,25 +357,25 @@ export default function CustomerReviews() {
   };
 
   return (
-    <section className="overflow-hidden bg-slate-50 py-14 sm:py-20">
+    <section className="overflow-hidden bg-background py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
 
         {/* SECTION HEADER */}
         <div className="mb-8 flex items-end justify-between gap-4 sm:mb-10">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-indigo-600 sm:text-xs">
+            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand sm:text-xs">
               <MessageCircleHeart size={15} />
               CUSTOMER STORIES
             </span>
 
-            <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
               Loved by Our{" "}
-              <span className="text-indigo-600">
+              <span className="text-brand">
                 Customers
               </span>
             </h2>
 
-            <p className="mt-2 max-w-lg text-xs leading-6 text-slate-500 sm:text-sm">
+            <p className="mt-2 max-w-lg text-xs leading-6 text-muted sm:text-sm">
               Discover what our customers are saying.
             </p>
           </div>
@@ -386,7 +386,7 @@ export default function CustomerReviews() {
               type="button"
               onClick={() => slide(-1)}
               aria-label="Previous reviews"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-indigo-600 hover:text-indigo-600 sm:h-12 sm:w-12"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-secondary shadow-sm transition hover:border-brand hover:text-brand sm:h-12 sm:w-12"
             >
               <ChevronLeft size={21} />
             </button>

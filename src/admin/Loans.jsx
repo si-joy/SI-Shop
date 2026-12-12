@@ -1,3 +1,4 @@
+import DateField from "../components/DateField";
 // PERSONAL LOANS
 // Money I borrowed from people and money I lent to people, with every
 // repayment. Kept apart from the shop: it never touches sales or profit.
@@ -306,7 +307,7 @@ function EntryForm({ people, person, presetType = "borrowed", onClose, onSaved }
         <div className="grid grid-cols-2 gap-3">
           <label className="block font-semibold text-secondary">
             Date
-            <input type="date" value={date} max={today()} onChange={(event) => setDate(event.target.value)} className={inputClass} />
+            <DateField value={date} max={today()} onChange={(event) => setDate(event.target.value)} className={inputClass} />
           </label>
           <label className="block font-semibold text-secondary">
             Note

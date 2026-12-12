@@ -19,6 +19,7 @@ export default function Dialog({ onDismiss, children, ...props }) {
   return (
     <dialog
       {...props}
+      data-dismiss-on-backdrop
       ref={dialogRef}
       onCancel={(event) => {
         event.preventDefault();

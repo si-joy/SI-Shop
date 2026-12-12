@@ -99,7 +99,7 @@ try {
   await call('Page.enable');
   await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
   await visit('/shop');
-  await waitFor('!!document.querySelector(".si-product-card")');
+  await waitFor('!!document.querySelector(".sc-card")');
   assert.equal(await evaluate('document.documentElement.dataset.theme'), 'dark');
   await evaluate('document.querySelector(".si-theme-toggle").click()');
   assert.equal(await evaluate('localStorage.getItem("si-shop-theme")'), 'light');
@@ -116,7 +116,7 @@ try {
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".si-mobile-menu")).display'), 'none');
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1, mobile: false });
-  const border = await evaluate('getComputedStyle(document.querySelector(".si-catalog-controls")).borderTopColor');
+  const border = await evaluate('getComputedStyle(document.querySelector(".sc-card")).borderTopColor');
   assert.equal(border, 'rgb(51, 65, 85)');
   await evaluate('[...document.querySelectorAll("header button")].find(button => button.ariaLabel === "Open menu").click()');
   await waitFor('!!document.querySelector("#store-navigation-mobile")');
@@ -124,7 +124,7 @@ try {
   await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await waitFor('!document.querySelector("#store-navigation-mobile")');
-  await evaluate('[...document.querySelectorAll(".si-product-card button")].find(button => button.offsetWidth).click()');
+  await evaluate('[...document.querySelectorAll(".sc-card button")].find(button => button.offsetWidth).click()');
 
   const widths = [320, 375, 390, 425, 768, 1024, 1280, 1440, 1920];
   const storefront = ['/unknown-ui-test', '/', '/shop', '/shop?q=lamp', '/product/test-lamp', '/products/test-lamp', '/checkout', '/about', '/account', '/order/1/invoice', '/admin/login'];
@@ -138,6 +138,28 @@ try {
       if (signedIn) assert.equal(await evaluate('location.pathname'), path);
       for (const theme of ['light', 'dark']) {
         await evaluate('document.documentElement.dataset.theme = ' + JSON.stringify(theme));
+        if (['/admin/products/new', '/admin/products/1/edit', '/account'].includes(path)) {
+          const panelSelector = path === "/account" ? "form" : "form section";
+          await waitFor(`!!document.querySelector(${JSON.stringify(panelSelector + " input")})`);
+          await waitFor(`(() => {
+            const panel = document.querySelector(${JSON.stringify(panelSelector)});
+            const sample = document.createElement("span");
+            sample.style.color = "var(--surface)";
+            panel.append(sample);
+            const matches = getComputedStyle(panel).backgroundColor === getComputedStyle(sample).color;
+            const label = panel.querySelector("label");
+            const luminance = color => {
+              const rgb = color.match(/[0-9.]+/g).slice(0, 3).map(Number).map(n => n / 255)
+                .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+              return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+            };
+            const bg = luminance(getComputedStyle(panel).backgroundColor);
+            const fg = luminance(getComputedStyle(label).color);
+            const readable = (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05) >= 4.5;
+            sample.remove();
+            return matches && readable;
+          })()`);
+        }
         for (const width of widths) {
           await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
           await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
@@ -161,7 +183,7 @@ try {
   }
   await evaluate('document.cookie = "test-customer=1; path=/"');
   await visit('/account');
-  await waitFor('document.querySelector("h1")?.textContent === "My orders" && document.body.innerText.includes("Test lamp")');
+  await waitFor('document.querySelector("h1")?.textContent === "My Orders" && document.body.innerText.includes("Test lamp")');
 
   await visit('/admin/suppliers');
   await waitFor('Array.from(document.querySelectorAll("main button")).some(button => button.textContent.includes("Add Supplier"))');

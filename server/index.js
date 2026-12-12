@@ -1,3 +1,4 @@
+import { registerImageCompression } from "./image-compression.js";
 import { registerMetaRoutes } from "./meta-capi.js";
 import { registerSteadfastRoutes } from "./steadfast-routes.js";
 import { registerSteadfastWebhookRoutes } from "./steadfast-webhook-routes.js";
@@ -425,6 +426,7 @@ registerAdminProductRoutes(
   sql,
   requireAdmin
 );
+registerImageCompression(app, pool, requireAdmin);
 // CLOUDINARY SECURE IMAGE UPLOAD API
 registerCloudinaryRoutes(
   app,

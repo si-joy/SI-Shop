@@ -1,3 +1,4 @@
+import { adminRequest } from "../lib/adminApi";
 import { optimizeImage } from "../lib/image";
 
 import { useMemo, useState } from "react";
@@ -44,6 +45,41 @@ export default function Products() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const [compression, setCompression] = useState(null);
+
+  async function compressImages() {
+    if (compression) return;
+    const sources = [...new Set(products.flatMap(p => [p.image, ...p.images]).filter(Boolean))];
+    setError("");
+    setSuccess("");
+    let compressed = 0;
+    let skipped = 0;
+    let failed = 0;
+    let reason = "";
+    try {
+      for (const [index, source] of sources.entries()) {
+        setCompression({ current: index + 1, total: sources.length });
+        try {
+          const result = await adminRequest("/api/admin/products/compress-image", {
+            method: "POST", body: JSON.stringify({ source }),
+          });
+          if (result.status === "compressed") compressed++;
+          else skipped++;
+        } catch (err) {
+          failed++;
+          reason = err.message;
+          if ([401, 403, 404, 429].includes(err.status)) break;
+        }
+      }
+      const summary = sources.length ? `Compressed: ${compressed}. Skipped: ${skipped}. Failed: ${failed}.` : "No product images found.";
+      if (failed) setError(summary + " Remaining: " + (sources.length - compressed - skipped - failed) + ". " + reason);
+      else setSuccess(summary);
+      await fetchProducts();
+    } finally {
+      setCompression(null);
+    }
+  }
 
   // Track which product is currently updating
   const [pendingIds, setPendingIds] = useState({});
@@ -226,6 +262,11 @@ export default function Products() {
 
           <div className="flex flex-wrap items-center gap-3">
 
+            <button type="button" onClick={compressImages} disabled={Boolean(compression) || productsLoading || Boolean(productsError)}
+              className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold text-secondary hover:bg-hover disabled:opacity-50">
+              {compression && <Loader2 size={16} className="animate-spin" />}
+              <span aria-live="polite">{compression ? `Compressing ${compression.current} of ${compression.total}…` : "Compress all images"}</span>
+            </button>
             {/* REFRESH */}
             <button
               type="button"

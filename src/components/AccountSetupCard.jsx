@@ -78,13 +78,13 @@ export default function AccountSetupCard({ orderId }) {
 
   const popup = (content) => (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex cursor-pointer items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="অর্ডার ট্র্যাক করার অ্যাকাউন্ট"
       onClick={(event) => event.target === event.currentTarget && setOpen(false)}
     >
-      <div className="relative w-full max-w-md rounded-t-3xl bg-surface p-5 pt-6 shadow-2xl sm:rounded-3xl sm:p-6 sm:pt-7">
+      <div className="relative w-full max-w-md cursor-auto rounded-t-3xl bg-surface p-5 pt-6 shadow-2xl sm:rounded-3xl sm:p-6 sm:pt-7">
         <button
           type="button"
           onClick={() => setOpen(false)}

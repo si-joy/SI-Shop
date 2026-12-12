@@ -21,7 +21,7 @@ const steps = [
 
 export default function WhyChooseUs() {
   return (
-    <section className="bg-white px-4 py-12 sm:px-6 md:py-16">
+    <section className="bg-surface px-4 py-12 sm:px-6 md:py-16">
       <div className="mx-auto max-w-7xl">
         <h2 className="text-2xl font-bold text-ink sm:text-[32px] sm:leading-tight">
           How to order
@@ -36,9 +36,9 @@ export default function WhyChooseUs() {
               <div>
                 <h3 className="flex items-center gap-2 text-base font-semibold text-ink sm:text-lg">
                   {title}
-                  <Icon size={17} className="hidden text-slate-400 sm:inline" aria-hidden="true" />
+                  <Icon size={17} className="hidden text-muted sm:inline" aria-hidden="true" />
                 </h3>
-                <p className="mt-1.5 text-sm leading-6 text-slate-500">{text}</p>
+                <p className="mt-1.5 text-sm leading-6 text-muted">{text}</p>
               </div>
             </li>
           ))}
