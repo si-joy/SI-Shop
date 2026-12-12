@@ -1,232 +1,75 @@
-
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-
-import {
-  Search,
-  SlidersHorizontal,
-  PackageSearch,
-} from "lucide-react";
-
-import ProductCard from "../components/ProductCard";
+import { Search, SlidersHorizontal, PackageSearch, LayoutGrid, List, X, ShoppingCart } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAdminData } from "../context/AdminDataContext";
-import { inStockFirst } from "../lib/productOrder";
+import { optimizeImage, imageSrcSet } from "../lib/image";
+import "./ShopCatalog.css";
 
+const money = n => `৳${Number(n || 0).toLocaleString("en-BD")}`;
+const categoryName = p => String(p.category || "").trim() || "Uncategorized";
+const categoryKey = p => categoryName(p).toLowerCase();
+const discount = p => Number(p.regularPrice) > Number(p.price) ? Math.round(100 * (1 - Number(p.price) / Number(p.regularPrice))) : 0;
+const sorts = { default: "Newest first", "price-low": "Price: low to high", "price-high": "Price: high to low", name: "Name: A–Z", discount: "Biggest discount" };
+
+function CatalogCard({ product: p, addToCart }) {
+  const available = Number(p.stock) > 0;
+  function add(e) {
+    if (!available) return;
+    const img = e.currentTarget.closest("article")?.querySelector("img");
+    const cart = document.getElementById("navbar-cart");
+    const startRect = img?.getBoundingClientRect();
+    const endRect = cart?.getBoundingClientRect();
+    addToCart(p);
+    if (startRect && endRect) window.dispatchEvent(new CustomEvent("si-shop:fly-to-cart", { detail: { image: p.image, startRect, endRect } }));
+  }
+  return <article className="sc-card">
+    <Link className="sc-media" to={`/product/${p.slug}`} aria-label={p.name}>
+      {p.image ? <img src={optimizeImage(p.image, 480)} srcSet={imageSrcSet(p.image, 480)} alt={p.name} loading="lazy" /> : <PackageSearch size={36} />}
+      <div className="sc-badges">{discount(p)>0 && <span>{discount(p)}% OFF</span>}{p.isBestSeller && <span className="sc-best">Best seller</span>}</div>
+      {!available && <span className="sc-stock">Out of stock</span>}
+    </Link>
+    <div className="sc-card-info"><span className="sc-muted sc-category">{categoryName(p)}</span><Link className="sc-name" to={`/product/${p.slug}`}>{p.name}</Link>
+      <div className="sc-price"><strong>{money(p.price)}</strong>{discount(p)>0 && <del>{money(p.regularPrice)}</del>}</div>
+      <button type="button" className="sc-primary" disabled={!available} onClick={add}>{available ? <><ShoppingCart size={15}/> Add to cart</> : "Out of stock"}</button>
+    </div>
+  </article>;
+}
 export default function Shop() {
   const { addToCart } = useCart();
-  const { products, productsLoading, productsError, fetchProducts } = useAdminData();
-
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  // Read search query from Navbar URL
-  const urlSearch = searchParams.get("q") || "";
-
-  const [search, setSearch] = useState(urlSearch);
-  const [sortBy, setSortBy] = useState("default");
-
-  // Keep search input updated when Navbar search changes
-  useEffect(() => {
-    setSearch(urlSearch);
-  }, [urlSearch]);
-
-  // Only products marked Active in Dashboard
-  const activeProducts = useMemo(
-    () =>
-      products.filter(
-        (product) => product.isActive === true
-      ),
-    [products]
-  );
-
-  // Search and sort products
-  const filteredProducts = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    const result = activeProducts.filter((product) =>
-      String(product.name || "")
-        .toLowerCase()
-        .includes(keyword)
-    );
-
-    if (sortBy === "price-low") {
-      result.sort(
-        (a, b) => Number(a.price) - Number(b.price)
-      );
-    }
-
-    if (sortBy === "price-high") {
-      result.sort(
-        (a, b) => Number(b.price) - Number(a.price)
-      );
-    }
-
-    if (sortBy === "name") {
-      result.sort((a, b) =>
-        a.name.localeCompare(b.name)
-      );
-    }
-
-    // Out-of-stock products always at the end
-    return inStockFirst(result);
-  }, [activeProducts, search, sortBy]);
-
-  const handleSearchChange = (value) => {
-    setSearch(value);
-
-    // Keep URL query synchronized with search field
-    if (value.trim()) {
-      setSearchParams({ q: value }, { replace: true });
-    } else {
-      setSearchParams({}, { replace: true });
-    }
-  };
-
-  const clearSearch = () => {
-    setSearch("");
-    setSortBy("default");
-    setSearchParams({}, { replace: true });
-  };
-
-  return (
-    <main className="min-h-screen bg-background">
-
-      {/* SHOP HEADER */}
-      <section className="si-catalog-head py-10 sm:py-14">
-        <div className="si-container">
-          <nav aria-label="Breadcrumb" className="text-sm text-secondary"><Link to="/" className="hover:underline">Home</Link><span aria-hidden="true"> / </span><span aria-current="page">Shop</span></nav>
-          <h1 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">All products</h1>
-          <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">
-            Mood lamps, night lights and smart everyday gadgets — all in one place.
-          </p>
-        </div>
+  const { products = [], productsLoading, productsError } = useAdminData();
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") || "";
+  const [cats, setCats] = useState([]), [stocks, setStocks] = useState([]), [min, setMin] = useState(""), [max, setMax] = useState(""), [off, setOff] = useState([]), [sort, setSort] = useState("default"), [view, setView] = useState("grid"), [mobile, setMobile] = useState(false);
+  const active = useMemo(() => products.filter(p => p.isActive === true), [products]);
+  const categories = useMemo(() => { const m = new Map(); active.forEach(p => { const key = categoryKey(p); const item = m.get(key) || {key, name: categoryName(p), count:0}; item.count++; m.set(key,item); }); return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name)); }, [active]);
+  const bounds = useMemo(() => {const a=active.map(p=>Number(p.price)).filter(Number.isFinite); return a.length ? [Math.floor(Math.min(...a)),Math.ceil(Math.max(...a))] : [0,0];},[active]);
+  const updateSearch = value => { const next = new URLSearchParams(params); if(value) next.set("q",value); else next.delete("q"); setParams(next,{replace:true}); };
+  const toggle = (setter, value) => setter(old => old.includes(value) ? old.filter(x=>x!==value) : [...old,value]);
+  const reset = () => {setCats([]);setStocks([]);setMin("");setMax("");setOff([]);setSort("default");updateSearch("");};
+  const filtered = useMemo(() => {
+    const q=search.trim().toLowerCase();
+    const list=active.filter(p => (!q || [p.name,p.shortDescription,categoryName(p)].some(v=>String(v||"").toLowerCase().includes(q))) && (!cats.length || cats.includes(categoryKey(p))) && (!stocks.length || stocks.includes(Number(p.stock)>0?"in":"out")) && (min==="" || Number(p.price)>=Number(min)) && (max==="" || Number(p.price)<=Number(max)) && (!off.length || off.some(v=>v===10?discount(p)>=10&&discount(p)<30:discount(p)>=30)));
+    const compare = sort==="price-low"?(a,b)=>a.price-b.price:sort==="price-high"?(a,b)=>b.price-a.price:sort==="name"?(a,b)=>a.name.localeCompare(b.name):sort==="discount"?(a,b)=>discount(b)-discount(a):(a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0);
+    return list.sort(compare);
+  },[active,search,cats,stocks,min,max,off,sort]);
+  const chips = [...cats.map(c=>[categories.find(x=>x.key===c)?.name||c,()=>toggle(setCats,c)]),...stocks.map(s=>[s==="in"?"In stock":"Out of stock",()=>toggle(setStocks,s)]),...off.map(o=>[o===10?"10–29% off":"30% or more",()=>toggle(setOff,o)]),...(min!==""||max!==""?[[`${min===""?money(bounds[0]):money(min)} – ${max===""?money(bounds[1]):money(max)}`,()=>{setMin("");setMax("");}]]:[]),...(sort!=="default"?[[sorts[sort],()=>setSort("default")]]:[]),...(search?[[search,()=>updateSearch("")]]:[])];
+  const check=(label,checked,onChange,count)=><label className="sc-check"><input type="checkbox" checked={checked} onChange={onChange}/><span>{label}</span>{count!==undefined&&<small>{count}</small>}</label>;
+  return <main className="sc-shop">
+    <section className="sc-heading"><div className="sc-container"><nav aria-label="Breadcrumb"><Link to="/">Home</Link> / <span>Shop</span> / All products</nav><h1>All products <small>{active.length} items</small></h1><p>Discover lighting, gadgets and everyday essentials.</p></div></section>
+    <div className="sc-container sc-layout">
+      <button className="sc-control sc-mobile-toggle" aria-expanded={mobile} onClick={()=>setMobile(v=>!v)}><SlidersHorizontal size={17}/> Filters {mobile?"−":"+"}</button>
+      <aside className={`sc-filters ${mobile?"sc-open":""}`} aria-label="Product filters">
+        <div className="sc-filter-head"><strong>Filters</strong><button className="sc-control" onClick={reset}>Clear all</button></div>
+        <details open><summary>Categories</summary><button className={`sc-all ${!cats.length?"sc-selected":""}`} onClick={()=>setCats([])}>All products <span>{active.length}</span></button>{categories.map(c=><div key={c.key}>{check(c.name,cats.includes(c.key),()=>toggle(setCats,c.key),c.count)}</div>)}</details>
+        <details open><summary>Availability</summary>{check("In stock",stocks.includes("in"),()=>toggle(setStocks,"in"),active.filter(p=>Number(p.stock)>0).length)}{check("Out of stock",stocks.includes("out"),()=>toggle(setStocks,"out"),active.filter(p=>Number(p.stock)<=0).length)}</details>
+        <details open><summary>Price range</summary><div className="sc-range-label"><span>{money(bounds[0])}</span><span>{money(bounds[1])}</span></div><input aria-label="Maximum price" type="range" min={bounds[0]} max={bounds[1]} value={max===""?bounds[1]:Math.min(bounds[1],Math.max(bounds[0],Number(max)))} onChange={e=>setMax(e.target.value)} disabled={bounds[0]===bounds[1]}/><div className="sc-price-fields"><label>Min<input type="number" min="0" value={min} placeholder={String(bounds[0])} onChange={e=>setMin(e.target.value)}/></label><label>Max<input type="number" min="0" value={max} placeholder={String(bounds[1])} onChange={e=>setMax(e.target.value)}/></label></div>{min!==""&&max!==""&&Number(min)>Number(max)&&<p className="sc-muted" role="alert">Minimum exceeds maximum.</p>}</details>
+        <details open><summary>Discount</summary>{check("10–29% off",off.includes(10),()=>toggle(setOff,10))}{check("30% off or more",off.includes(30),()=>toggle(setOff,30))}</details>
+      </aside>
+      <section className="sc-results" aria-label="Products"><div className="sc-toolbar"><label className="sc-search"><Search size={17}/><input type="search" aria-label="Search products" placeholder="Search products..." value={search} onChange={e=>updateSearch(e.target.value)}/></label><span className="sc-muted" aria-live="polite">{filtered.length} of {active.length} items</span><select aria-label="Sort products" value={sort} onChange={e=>setSort(e.target.value)}>{Object.entries(sorts).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select><div className="sc-view"><button aria-label="Grid view" aria-pressed={view==="grid"} onClick={()=>setView("grid")}><LayoutGrid size={17}/></button><button aria-label="List view" aria-pressed={view==="list"} onClick={()=>setView("list")}><List size={18}/></button></div></div>
+      {chips.length>0&&<div className="sc-chips">{chips.map(([label,remove],i)=><button key={i} onClick={remove}>{label}<X size={13}/></button>)}</div>}
+      {productsLoading?<p role="status" className="sc-empty">Loading products…</p>:productsError?<p role="alert" className="sc-empty">{productsError}</p>:filtered.length?<div className={`sc-grid ${view==="list"?"sc-list":""}`}>{filtered.map(p=><CatalogCard key={p.id} product={p} addToCart={addToCart}/>)}</div>:<div className="sc-empty"><PackageSearch size={36}/><h2>No products found</h2><p>Try adjusting your filters.</p><button className="sc-control" onClick={reset}>Clear filters</button></div>}
       </section>
-
-      {/* SHOP CONTENT */}
-      <section className="si-container px-4 py-10 sm:px-6 sm:py-14">
-
-        {/* SEARCH & SORT BAR */}
-        <div className="si-catalog-controls flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
-
-          {/* SEARCH */}
-          <div className="relative w-full sm:max-w-md">
-            <Search
-              size={19}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
-            />
-
-            <input
-              type="search"
-              aria-label="Search products"
-              value={search}
-              onChange={(event) =>
-                handleSearchChange(event.target.value)
-              }
-              placeholder="Search products..."
-              className="h-12 w-full rounded-xl border border-line bg-background pl-12 pr-4 text-sm text-foreground outline-none transition focus:bg-hover"
-            />
-          </div>
-
-          {/* SORT */}
-          <div className="flex items-center gap-3">
-            <SlidersHorizontal
-              size={19}
-              className="shrink-0 text-brand"
-            />
-
-            <label htmlFor="product-sort" className="whitespace-nowrap text-sm font-semibold text-secondary">
-              Sort by
-            </label>
-
-            <select
-              id="product-sort"
-              value={sortBy}
-              onChange={(event) =>
-                setSortBy(event.target.value)
-              }
-              className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-background px-4 text-sm font-semibold text-secondary outline-none transition focus:border-indigo-500 sm:w-48"
-            >
-              <option value="default">Newest first</option>
-              <option value="price-low">
-                Price: low to high
-              </option>
-              <option value="price-high">
-                Price: high to low
-              </option>
-              <option value="name">
-                Name: A–Z
-              </option>
-            </select>
-          </div>
-
-        </div>
-
-        {/* RESULTS COUNT */}
-        <div className="mb-6 mt-8 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="min-w-0 wrap-anywhere text-lg font-semibold text-foreground sm:text-xl">
-            {search.trim() ? `"${search.trim()}" results` : "All products"}
-          </h2>
-
-          <span aria-live="polite" className="si-shop-price text-sm text-muted">
-            {productsLoading ? "Loading products?" : !productsError && filteredProducts.length + (filteredProducts.length === 1 ? " item" : " items")}
-          </span>
-        </div>
-
-        {/* PRODUCTS GRID */}
-        {productsLoading && products.length === 0 ? (
-          <div aria-hidden="true" className="si-product-grid">
-            {[0, 1, 2, 3].map((slot) => (
-              <div key={slot} className="aspect-[3/4] animate-pulse rounded-xl bg-skeleton" />
-            ))}
-          </div>
-        ) : productsError && products.length === 0 ? (
-          <div className="rounded-xl border border-line bg-surface p-8 text-center">
-            <p role="alert" className="font-semibold text-danger">Products are temporarily unavailable.</p>
-            <button type="button" className="mt-4 rounded-lg bg-action px-4 py-2 text-inverse" onClick={() => fetchProducts().catch(() => {})}>
-              Try again
-            </button>
-          </div>
-        ) : filteredProducts.length > 0 ? (
-          <div className="si-product-grid">
-            {filteredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onAddToCart={addToCart}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-line bg-surface px-6 py-20 text-center">
-
-            <PackageSearch
-              size={48}
-              className="text-slate-300"
-            />
-
-            <h3 className="mt-5 text-xl font-bold text-foreground">
-              No products found
-            </h3>
-
-            <p className="mt-2 text-sm text-muted">
-              {search.trim()
-                ? "Try a different search."
-                : "New products are coming soon."}
-            </p>
-
-            {search.trim() && (
-              <button
-                type="button"
-                onClick={clearSearch}
-                className="mt-6 rounded-xl bg-night px-6 py-3 text-sm font-semibold text-white transition hover:bg-night-soft"
-              >
-                View all products
-              </button>
-            )}
-          </div>
-        )}
-
-      </section>
-    </main>
-  );
+    </div>
+  </main>;
 }

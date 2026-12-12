@@ -43,6 +43,7 @@ function mapProduct(row) {
   return {
     id: row.id,
     name: row.name || "",
+    category: row.category || "",
     slug: row.slug || "",
     price: Number(row.price || 0),
     regularPrice: Number(
@@ -146,6 +147,7 @@ function prepareProduct(product) {
 
   return {
     name: String(product.name || "").trim(),
+    category: String(product.category || "").trim(),
     slug: String(product.slug || "").trim(),
 
     price: Number(product.price ?? 0),
@@ -330,12 +332,11 @@ useEffect(() => {
   };
 
   // DELETE PRODUCT FROM NEON
-  const deleteProduct = async (id, { confirmed = false } = {}) => {
+  const deleteProduct = async (id) => {
     await adminRequest(
       `/api/admin/products/${encodeURIComponent(id)}`,
       {
         method: "DELETE",
-        body: JSON.stringify({ confirmed }),
       }
     );
 

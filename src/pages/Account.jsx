@@ -10,11 +10,14 @@ import {
   LogOut,
   Package,
   Phone,
+  Search,
+  MessageCircle,
 } from "lucide-react";
 
 import { API_URL } from "../lib/api";
 
-import { store } from "../lib/storeConfig";
+import "./AccountOrders.css";
+import { store, whatsappUrl } from "../lib/storeConfig";
 const SUPPORT_PHONE = store.phone;
 
 const money = (value) => `৳${Number(value || 0).toLocaleString("en-BD")}`;
@@ -61,15 +64,21 @@ export default function Account() {
   const [account, setAccount] = useState(undefined); // undefined = loading
   const [orders, setOrders] = useState([]);
   const [ordersError, setOrdersError] = useState("");
+  const [loadingOrders, setLoadingOrders] = useState(true);
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
 
   const loadOrders = useCallback(async () => {
     setOrdersError("");
+    setLoadingOrders(true);
     try {
       const json = await api("/api/store/account/orders");
       setOrders(json.orders || []);
     } catch (error) {
       if (error.status === 401) setAccount(null);
       else setOrdersError(error.message);
+    } finally {
+      setLoadingOrders(false);
     }
   }, []);
 
@@ -86,13 +95,16 @@ export default function Account() {
   const logout = async () => {
     await api("/api/store/account/logout", { method: "POST" }).catch(() => {});
     setOrders([]);
+    setFilter("all");
+    setQuery("");
+    setLoadingOrders(true);
     setAccount(null);
   };
 
   if (account === undefined) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="animate-spin text-muted" size={28} />
+        <Loader2 className="animate-spin text-slate-400" size={28} />
       </main>
     );
   }
@@ -101,60 +113,51 @@ export default function Account() {
     return <AuthForm onLogin={setAccount} />;
   }
 
+  const tabs = [
+    ["all", "All orders"], ["processing", "Processing"],
+    ["delivered", "Delivered"], ["cancelled", "Cancelled"], ["returned", "Returned"],
+  ];
+  const matches = (order, key) => key === "all" || (key === "processing"
+    ? ["pending", "confirmed", "processing", "shipped"].includes(order.status)
+    : order.status === key);
+  const needle = query.trim().replace(/^#/, "").toLowerCase();
+  const filtered = orders.filter(order => matches(order, filter) && String(order.id).toLowerCase().includes(needle));
+
   return (
-    <main className="min-h-screen bg-background px-3 py-4 sm:px-6 sm:py-10 md:py-14">
-      <div className="mx-auto max-w-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 sm:p-6">
-          <div className="min-w-0 wrap-anywhere">
-            <h1 className="text-lg font-bold text-foreground sm:text-3xl">My orders</h1>
-            <p className="mt-0.5 text-xs text-muted sm:mt-1 sm:text-sm">
-              {account.name ? `${account.name} · ` : ""}
-              {account.phone}
-            </p>
+    <main className="si-orders">
+      <div className="si-orders-container">
+        <header className="so-header">
+          <div className="so-heading">
+            <h1>My Orders</h1>
+            <p>{[account.name, account.phone].filter(Boolean).join(" · ")}</p>
           </div>
-
-          <button
-            type="button"
-            onClick={logout}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-semibold text-secondary transition hover:border-slate-300 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm"
-          >
-            <LogOut size={15} />
-            Log out
-          </button>
-        </div>
-
-
-        {ordersError && (
-          <div role="alert" className="mt-8 rounded-2xl border border-red-200 bg-danger-soft p-5 text-sm text-danger">
-            {ordersError}{" "}
-            <button type="button" onClick={loadOrders} className="font-bold underline">
-              Try again
-            </button>
+          <div className="so-filters" role="group" aria-label="Filter orders">
+            {tabs.map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                {label} ({orders.filter(order => matches(order, key)).length})
+              </button>
+            ))}
           </div>
-        )}
-
-        {!ordersError && orders.length === 0 && (
-          <div className="mt-8 rounded-2xl border border-line bg-surface p-10 text-center">
-            <Package className="mx-auto text-slate-300" size={40} />
-            <p className="mt-3 font-semibold text-foreground">No orders yet</p>
-            <Link to="/shop" className="mt-4 inline-block text-sm font-bold text-brand">
-              Browse products
-            </Link>
+          <div className="so-tools">
+            <label className="so-search"><Search size={16} aria-hidden="true" />
+              <input type="search" aria-label="Search order ID" placeholder="Search order ID..." value={query} onChange={e => setQuery(e.target.value)} />
+            </label>
+            <button className="so-button" type="button" onClick={logout}><LogOut size={15} /> Log out</button>
           </div>
-        )}
-
-        <ul className="mt-4 space-y-3 sm:mt-8 sm:space-y-5">
-          {orders.map((order) => (
-            <OrderCard key={order.id} order={order} />
-          ))}
-        </ul>
-
-        {SUPPORT_PHONE && <p className="mt-6 text-center text-xs text-muted sm:mt-10 sm:text-sm">
-          Questions about an order? Call{" "}
-          <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-brand">
-            {SUPPORT_PHONE}
-          </a>
-        </p>}
+        </header>
+        {ordersError ? <div className="so-empty" role="alert"><p>{ordersError}</p><button className="so-button" onClick={loadOrders}>Try again</button></div>
+          : loadingOrders ? <div className="so-empty" role="status"><Loader2 className="animate-spin" size={24} /> Loading orders…</div>
+          : filtered.length === 0 ? <div className="so-empty"><Package size={34} /><strong>{orders.length ? "No matching orders" : "No orders yet"}</strong>
+              {orders.length ? <button className="so-button" onClick={() => {setQuery(""); setFilter("all");}}>Clear filters</button> : <Link className="so-button so-primary" to="/shop">Browse products</Link>}
+            </div>
+          : <ul className="so-list">{filtered.map(order => <OrderCard key={order.id} order={order} />)}</ul>}
+        {(SUPPORT_PHONE || whatsappUrl) && <aside className="so-support">
+          <p>Questions about an order? {SUPPORT_PHONE && <>Call us at <a href={`tel:${SUPPORT_PHONE}`}>{SUPPORT_PHONE}</a></>}</p>
+          <div className="so-actions">
+            {SUPPORT_PHONE && <a className="so-button" href={`tel:${SUPPORT_PHONE}`}><Phone size={15} /> Call us</a>}
+            {whatsappUrl && <a className="so-button" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={15} /> WhatsApp</a>}
+          </div>
+        </aside>}
       </div>
     </main>
   );
@@ -230,181 +233,41 @@ function OrderCard({ order }) {
     };
   }, [order.id, order.has_parcel]);
 
-  const stopped = order.status === "cancelled" || order.status === "returned";
+  const stopped = ["cancelled", "returned"].includes(order.status);
   const delivered = order.status === "delivered";
   const timeline = buildTimeline(order, parcelSteps);
   const visible = showAll ? timeline : timeline.slice(0, 3);
-  const itemCount = order.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const items = order.items || [];
+  const itemCount = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const tone = stopped ? "danger" : delivered ? "success" : order.status === "processing" || order.status === "confirmed" ? "warning" : "brand";
 
   return (
-    <li className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      {/* HEADER */}
-      <div className="flex items-center justify-between gap-3 px-3.5 pt-3.5 sm:px-5 sm:pt-5">
-        <div className="min-w-0">
-          <p className="text-[13px] font-bold tracking-tight text-foreground sm:text-sm">
-            #{order.id.slice(0, 8).toUpperCase()}
-          </p>
-          <p className="text-[11px] text-muted sm:text-xs">
-            {formatDate(order.created_at)} · {itemCount} item{itemCount === 1 ? "" : "s"}
-          </p>
-        </div>
-
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold sm:text-xs ${
-            stopped
-              ? "bg-danger-soft text-danger"
-              : delivered
-                ? "bg-success-soft text-success"
-                : "bg-hover text-brand"
-          }`}
-        >
-          {STATUS_TEXT[order.status] || order.status}
-        </span>
+    <li className="so-card">
+      <div className="so-card-header">
+        <div><h2>#{String(order.id).slice(0, 8).toUpperCase()}</h2><p>{formatDate(order.created_at)} · {itemCount} item{itemCount === 1 ? "" : "s"}</p></div>
+        <div className="so-meta"><span className={`so-status so-${tone}`}><span aria-hidden="true">●</span> {STATUS_TEXT[order.status] || order.status}</span><span>Cash on delivery</span></div>
       </div>
-
-      {/* ITEMS */}
-      <ul className="mt-3 space-y-2.5 px-3.5 sm:px-5">
-        {order.items.map((item, index) => {
-          const content = (
-            <>
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-line bg-background sm:h-16 sm:w-16">
-                {item.image ? (
-                  <img src={optimizeImage(item.image, 140)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                ) : (
-                  <Package className="m-auto mt-4 text-slate-300" size={22} />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-foreground sm:text-sm">
-                  {item.name}
-                </p>
-                <p className="mt-1 text-xs text-muted">
-                  {money(item.price)} × {item.quantity}
-                </p>
-              </div>
-              <p className="shrink-0 self-start text-[13px] font-bold text-foreground sm:text-sm">
-                {money(Number(item.price) * Number(item.quantity))}
-              </p>
-            </>
-          );
-
-          return (
-            <li key={index}>
-              {item.slug ? (
-                <Link to={`/product/${item.slug}`} className="flex items-center gap-3">
-                  {content}
-                </Link>
-              ) : (
-                <div className="flex items-center gap-3">{content}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="mx-3.5 mt-3 flex items-center justify-between rounded-xl bg-background px-3 py-2 sm:mx-5">
-        <span className="text-[11px] text-muted sm:text-xs">
-          Incl. {money(order.delivery_charge)} delivery
-          {Number(order.discount) > 0 ? ` · ${money(order.discount)} off` : ""} · Cash on delivery
-        </span>
-        <strong className="text-sm text-foreground">{money(order.total)}</strong>
-      </div>
-
-      {/* TRACKING */}
-      <div className="mt-4 border-t border-line px-3.5 py-3.5 sm:px-5 sm:py-4">
-        <div className="flex items-center justify-between">
-          <p className="text-[13px] font-bold text-foreground sm:text-sm">Tracking updates</p>
-          {loadingParcel && <Loader2 size={14} className="animate-spin text-muted" />}
-        </div>
-
-        <ol className="mt-3">
-          {visible.map((step, index) => {
-            const latest = index === 0;
-            const last = index === visible.length - 1;
-            const dot = latest
-              ? stopped
-                ? "border-red-500 bg-red-500"
-                : delivered
-                  ? "border-emerald-500 bg-emerald-500"
-                  : "border-indigo-600 bg-action"
-              : "border-slate-300 bg-surface";
-
-            return (
-              <li key={`${step.text}-${index}`} className="relative flex gap-3 pb-3.5 last:pb-0">
-                {!last && <span className="absolute left-[6px] top-4 h-full w-px bg-skeleton" />}
-                <span className={`relative mt-1 h-[13px] w-[13px] shrink-0 rounded-full border-2 ${dot}`}>
-                  {latest && !stopped && !delivered && (
-                    <span className="absolute inset-0 animate-ping rounded-full bg-indigo-400 opacity-40" />
-                  )}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p
-                    className={`text-[13px] leading-snug sm:text-sm ${
-                      latest ? "font-semibold text-foreground" : "text-secondary"
-                    }`}
-                  >
-                    {step.text}
-                  </p>
-                  {(step.riderName || step.riderPhone) && (
-                    <p className="mt-0.5 text-xs text-secondary">
-                      {step.riderName}
-                      {step.riderName && step.riderPhone ? " · " : ""}
-                      {step.riderPhone && (
-                        <a href={`tel:${step.riderPhone}`} className="font-semibold text-success">
-                          {step.riderPhone}
-                        </a>
-                      )}
-                    </p>
-                  )}
-                  {step.at && (
-                    <p className="mt-0.5 text-[11px] text-muted">{formatDateTime(step.at)}</p>
-                  )}
-                </div>
-              </li>
-            );
+      <div className="so-card-body">
+        <ul className="so-products" aria-label="Ordered products">
+          {items.map((item, index) => {
+            const content = <><div className="so-thumbnail">{item.image ? <img src={optimizeImage(item.image, 140)} alt="" loading="lazy" decoding="async" onError={e => {e.currentTarget.hidden = true;}} /> : null}<Package size={22} aria-hidden="true" /></div><div className="so-product-info"><strong>{item.name}</strong><p>{money(item.price)} × {item.quantity}</p></div></>;
+            return <li key={index}>{item.slug ? <Link className="so-product" to={`/product/${item.slug}`}>{content}</Link> : <div className="so-product">{content}</div>}</li>;
           })}
-        </ol>
-
-        {timeline.length > 3 && (
-          <button
-            type="button"
-            onClick={() => setShowAll((value) => !value)}
-            className="mt-2 ml-6 text-xs font-bold text-brand"
-          >
-            {showAll ? "Show less" : `See all ${timeline.length} updates`}
-          </button>
-        )}
-      </div>
-
-      {/* ACTIONS */}
-      <div className="flex gap-2 border-t border-line px-3.5 py-2.5 sm:px-5 sm:py-3">
-        <Link
-          to={`/order/${order.id}/invoice`}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-secondary transition hover:border-slate-300 sm:flex-none sm:text-sm"
-        >
-          <FileDown size={15} />
-          Invoice
-        </Link>
-
-        {order.tracking_code && (
-          <a
-            href={`https://steadfast.com.bd/t/${encodeURIComponent(order.tracking_code)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-secondary transition hover:border-slate-300 sm:flex-none sm:text-sm"
-          >
-            <ExternalLink size={15} />
-            Steadfast page
-          </a>
-        )}
-
-        {SUPPORT_PHONE && <a
-          href={`tel:${SUPPORT_PHONE}`}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-secondary transition hover:border-slate-300 sm:flex-none sm:text-sm"
-        >
-          <Phone size={15} />
-          Call us
-        </a>}
+        </ul>
+        <section className="so-tracking" aria-label="Order tracking">
+          {loadingParcel && <p className="so-tracking-loading"><Loader2 size={14} className="animate-spin" /> Loading tracking…</p>}
+            {stopped && timeline.length <= 1 && <p className={`so-status so-${tone}`}>{STATUS_TEXT[order.status]}</p>}
+            <ol className="so-timeline">{visible.map((step, index) => <li key={`${step.text}-${index}`} className={index === 0 ? `so-latest so-${tone}` : ""}><span className="so-dot" aria-hidden="true" /><div><p>{step.text}</p>{(step.riderName || step.riderPhone) && <p className="so-rider">{step.riderName}{step.riderName && step.riderPhone ? " · " : ""}{step.riderPhone && <a href={`tel:${step.riderPhone}`}>{step.riderPhone}</a>}</p>}{step.at && <time>{formatDateTime(step.at)}</time>}</div></li>)}</ol>
+            {timeline.length > 3 && <button className="so-more" type="button" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>{showAll ? "Show less" : `See all ${timeline.length} updates`}</button>}
+        </section>
+        <section className="so-summary" aria-label="Order price summary">
+          <dl><div><dt>Subtotal</dt><dd>{money(order.subtotal)}</dd></div><div><dt>Delivery</dt><dd>{money(order.delivery_charge)}</dd></div>{Number(order.discount) > 0 && <div><dt>Discount</dt><dd>−{money(order.discount)}</dd></div>}<div className="so-total"><dt>Grand Total</dt><dd>{money(order.total)}</dd></div></dl>
+          <div className="so-actions">
+            <Link className="so-button" to={`/order/${order.id}/invoice`}><FileDown size={15} /> Invoice</Link>
+            {order.tracking_code && <a className="so-button" href={`https://steadfast.com.bd/t/${encodeURIComponent(order.tracking_code)}`} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Track parcel</a>}
+            {SUPPORT_PHONE && <a className="so-button so-primary" href={`tel:${SUPPORT_PHONE}`}><Phone size={15} /> Call us</a>}
+          </div>
+        </section>
       </div>
     </li>
   );
@@ -471,20 +334,20 @@ function AuthForm({ onLogin }) {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:px-4 sm:py-3 sm:text-sm";
+    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:px-4 sm:py-3 sm:text-sm";
 
   const tabClass = (active) =>
     `flex-1 rounded-lg py-2.5 text-sm font-semibold transition ${
-      active ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-secondary"
+      active ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
     }`;
 
   return (
-    <main className="flex min-h-[75vh] items-start justify-center bg-background px-3 py-5 sm:items-center sm:px-4 sm:py-14">
+    <main className="flex min-h-[75vh] items-start justify-center bg-slate-50 px-3 py-5 sm:items-center sm:px-4 sm:py-14">
       <form
         onSubmit={submit}
-        className="w-full max-w-md rounded-2xl border border-line bg-surface p-5 sm:rounded-3xl sm:p-9"
+        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:rounded-3xl sm:p-9"
       >
-        <div className="flex gap-1 rounded-xl bg-subtle p-1" role="tablist">
+        <div className="flex gap-1 rounded-xl bg-slate-100 p-1" role="tablist">
           <button
             type="button"
             role="tab"
@@ -505,10 +368,10 @@ function AuthForm({ onLogin }) {
           </button>
         </div>
 
-        <h1 className="mt-5 text-xl font-bold text-foreground sm:mt-6 sm:text-2xl">
+        <h1 className="mt-5 text-xl font-bold text-slate-900 sm:mt-6 sm:text-2xl">
           {isSignup ? "Create your account" : "Welcome back"}
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1 text-sm text-slate-500">
           {isSignup
             ? "Track all your orders in one place."
             : "Log in with your mobile number and password."}
@@ -516,7 +379,7 @@ function AuthForm({ onLogin }) {
 
         {isSignup && (
           <>
-            <label htmlFor="auth-name" className="mt-5 block text-sm font-semibold text-secondary">
+            <label htmlFor="auth-name" className="mt-5 block text-sm font-semibold text-slate-700">
               Your name
             </label>
             <input
@@ -533,7 +396,7 @@ function AuthForm({ onLogin }) {
 
         <label
           htmlFor="auth-phone"
-          className={`${isSignup ? "mt-3.5" : "mt-5"} block text-sm font-semibold text-secondary`}
+          className={`${isSignup ? "mt-3.5" : "mt-5"} block text-sm font-semibold text-slate-700`}
         >
           Mobile number
         </label>
@@ -549,7 +412,7 @@ function AuthForm({ onLogin }) {
           className={`mt-1.5 ${inputClass}`}
         />
 
-        <label htmlFor="auth-password" className="mt-3.5 block text-sm font-semibold text-secondary">
+        <label htmlFor="auth-password" className="mt-3.5 block text-sm font-semibold text-slate-700">
           {isSignup ? "Choose a password (min 6 characters)" : "Password"}
         </label>
         <div className="relative mt-1.5">
@@ -566,13 +429,13 @@ function AuthForm({ onLogin }) {
             type="button"
             onClick={() => setShowPassword((value) => !value)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-secondary"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
 
-        {error && <p className="mt-3 text-sm font-semibold text-danger">{error}</p>}
+        {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
 
         <button
           type="submit"
@@ -583,21 +446,21 @@ function AuthForm({ onLogin }) {
           {isSignup ? "Create account" : "Log in"}
         </button>
 
-        <p className="mt-5 text-center text-sm text-muted">
+        <p className="mt-5 text-center text-sm text-slate-500">
           {isSignup ? "Already have an account? " : "New here? "}
           <button
             type="button"
             onClick={() => switchMode(isSignup ? "login" : "signup")}
-            className="font-semibold text-brand"
+            className="font-semibold text-indigo-600"
           >
             {isSignup ? "Log in" : "Create an account"}
           </button>
         </p>
 
         {!isSignup && SUPPORT_PHONE && (
-          <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
+          <p className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">
             Forgot your password? Call{" "}
-            <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-brand">
+            <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-indigo-600">
               {SUPPORT_PHONE}
             </a>{" "}
             and we will set a new one.

@@ -17,6 +17,7 @@ export function registerStoreOrderRoutes(
           SELECT
             id,
             name,
+            category,
             slug,
             price,
             regular_price,

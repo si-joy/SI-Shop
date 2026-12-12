@@ -119,6 +119,7 @@ export function registerAdminProductRoutes(
       costPrice: optionalNumber("cost_price"),
       lowStockThreshold: optionalNumber("low_stock_threshold", true),
       name,
+      category: body.category === undefined ? null : getText("category", 100).replace(/\s+/g, " "),
       slug,
       price,
       regularPrice,
@@ -160,10 +161,10 @@ export function registerAdminProductRoutes(
       });
     }
 
-    if (error?.code === "23503" || error?.code === "23001") {
+    if (error?.code === "23503") {
       return res.status(409).json({
         success: false,
-        message: "This product is linked to an order. Set it to inactive to hide it from the shop and keep its order history.",
+        message: "Cannot delete a product referenced by orders",
       });
     }
 
@@ -222,6 +223,7 @@ export function registerAdminProductRoutes(
             cost_price,
             low_stock_threshold,
             name,
+            category,
             slug,
             price,
             regular_price,
@@ -238,6 +240,7 @@ export function registerAdminProductRoutes(
             ${p.costPrice ?? 0},
             ${p.lowStockThreshold ?? 5},
             ${p.name},
+            ${p.category ?? ""},
             ${p.slug},
             ${p.price},
             ${p.regularPrice},
@@ -315,6 +318,7 @@ export function registerAdminProductRoutes(
             cost_price = COALESCE(${p.costPrice}, cost_price),
             low_stock_threshold = COALESCE(${p.lowStockThreshold}, low_stock_threshold),
             name = ${p.name},
+            category = COALESCE(${p.category}, category),
             slug = ${p.slug},
             price = ${p.price},
             regular_price = ${p.regularPrice},
@@ -378,18 +382,11 @@ export function registerAdminProductRoutes(
       }
 
       try {
-        const remove = sql`DELETE FROM public.products WHERE id = ${productId} RETURNING id`;
-        let result;
-        if (req.body?.confirmed === true) {
-          const results = await sql.transaction([
-            sql`SELECT id FROM public.products WHERE id = ${productId} FOR UPDATE`,
-            sql`UPDATE public.order_items SET product_id = NULL WHERE product_id = ${productId}`,
-            remove,
-          ]);
-          result = results[2];
-        } else {
-          result = await remove;
-        }
+        const result = await sql`
+          DELETE FROM public.products
+          WHERE id = ${productId}
+          RETURNING id
+        `;
 
         if (!result.length) {
           return res.status(404).json({
