@@ -38,27 +38,27 @@ function SupplierForm({ supplier, onClose, onSaved }) {
   return (
     <Modal title={supplier ? "Edit supplier" : "Add supplier"} onClose={onClose}>
       <form onSubmit={save} className="space-y-4 text-sm">
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Name *
           <input required minLength={2} value={form.name} onChange={set("name")} className={inputClass} />
         </label>
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Phone
           <input type="tel" value={form.phone || ""} onChange={set("phone")} className={inputClass} />
         </label>
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Address
           <input value={form.address || ""} onChange={set("address")} className={inputClass} />
         </label>
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Note
           <textarea rows={3} value={form.note || ""} onChange={set("note")} className={inputClass} />
         </label>
-        <label className="flex items-center gap-2 font-semibold text-slate-700">
+        <label className="flex items-center gap-2 font-semibold text-secondary">
           <input type="checkbox" checked={form.is_active} onChange={set("is_active")} />
           Active supplier
         </label>
-        {error && <p className="font-semibold text-red-600">{error}</p>}
+        {error && <p className="font-semibold text-danger">{error}</p>}
         <button type="submit" disabled={saving} className={`${primaryButton} w-full`}>
           {saving ? "Saving..." : "Save Supplier"}
         </button>
@@ -104,7 +104,7 @@ export default function Suppliers() {
 
         <Notice error={error} success={success} />
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
           {loading ? (
             <Loading text="Loading suppliers..." />
           ) : suppliers.length === 0 ? (
@@ -112,7 +112,7 @@ export default function Suppliers() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[750px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-background text-xs uppercase text-muted">
                   <tr>
                     <th className="p-4">Supplier</th>
                     <th className="p-4">Phone</th>
@@ -122,16 +122,16 @@ export default function Suppliers() {
                     <th className="p-4" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {suppliers.map((supplier) => (
                     <tr key={supplier.id} className={supplier.is_active ? "" : "opacity-50"}>
                       <td className="p-4">
-                        <p className="font-semibold text-slate-900">{supplier.name}</p>
-                        {supplier.address && <p className="text-xs text-slate-500">{supplier.address}</p>}
+                        <p className="font-semibold text-foreground">{supplier.name}</p>
+                        {supplier.address && <p className="text-xs text-muted">{supplier.address}</p>}
                       </td>
                       <td className="p-4">
                         {supplier.phone ? (
-                          <a href={`tel:${supplier.phone}`} className="inline-flex items-center gap-1 text-indigo-600">
+                          <a href={`tel:${supplier.phone}`} className="inline-flex items-center gap-1 text-brand">
                             <Phone size={13} />
                             {supplier.phone}
                           </a>
@@ -146,7 +146,7 @@ export default function Suppliers() {
                         <button
                           type="button"
                           onClick={() => setEditing(supplier)}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
                         >
                           <Pencil size={13} />
                           Edit

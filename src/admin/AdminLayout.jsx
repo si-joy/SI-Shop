@@ -8,11 +8,11 @@ import {
 } from "react-router-dom";
 
 import {
+  Bot,
   LayoutDashboard,
   Package,
   ShoppingBag,
   Settings,
-  Store,
   Menu,
   X,
   ExternalLink,
@@ -27,6 +27,7 @@ import {
 
 import { useAdminData } from "../context/AdminDataContext";
 import Logo from "../components/Logo";
+import Dialog from "../components/Dialog";
 import ThemeToggle from "../components/ThemeToggle";
 
 const menuItems = [
@@ -82,6 +83,9 @@ const menuItems = [
     icon: HandCoins,
   },
   {
+    label: "Chatbot training", path: "/admin/chatbot", icon: Bot,
+  },
+  {
     label: "Settings",
     path: "/admin/settings",
     icon: Settings,
@@ -98,14 +102,14 @@ function Sidebar({ onNavigate }) {
       >
         <div>
           <Logo size="sm" />
-          <p className="mt-1.5 text-xs text-slate-500">
+          <p className="mt-1.5 text-xs text-muted">
             Admin Dashboard
           </p>
         </div>
       </Link>
 
-      <div className="mt-5 hidden items-center justify-between lg:flex"><span className="text-xs font-semibold text-slate-500">Appearance</span><ThemeToggle /></div>
-      <nav className="mt-6 space-y-0.5 lg:mt-10 lg:space-y-1">
+      <div className="mt-5 hidden items-center justify-between lg:flex"><span className="text-xs font-semibold text-muted">Appearance</span><ThemeToggle /></div>
+      <nav aria-label="Admin navigation" className="mt-6 space-y-0.5 lg:mt-10 lg:space-y-1">
         {menuItems.map((item) => {
           const Icon = item.icon;
 
@@ -118,8 +122,8 @@ function Sidebar({ onNavigate }) {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition lg:px-4 lg:py-3 ${
                   isActive
-                    ? "bg-indigo-50 text-indigo-600"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-indigo-600"
+                    ? "bg-selected text-brand"
+                    : "text-secondary hover:bg-hover hover:text-brand"
                 }`
               }
             >
@@ -130,11 +134,11 @@ function Sidebar({ onNavigate }) {
         })}
       </nav>
 
-      <div className="mt-5 border-t border-slate-200 pt-4 lg:mt-10 lg:pt-5">
+      <div className="mt-5 border-t border-line pt-4 lg:mt-10 lg:pt-5">
         <Link
           to="/"
           onClick={onNavigate}
-          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 lg:px-4 lg:py-3"
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-secondary hover:bg-hover hover:text-brand lg:px-4 lg:py-3"
         >
           <ExternalLink size={19} />
           View Store
@@ -189,6 +193,16 @@ export default function AdminLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   useMobileTableLabels();
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [menuOpen]);
+
   const location = useLocation();
   const { storageError } = useAdminData();
 
@@ -210,35 +224,34 @@ export default function AdminLayout() {
     ? "Products"
     : pathname.includes("orders")
     ? "Orders"
+    : pathname.includes("loans")
+    ? "Loans"
     : pathname.includes("settings")
     ? "Settings"
     : "Overview";
 
   return (
-    <div className="admin-shell min-h-screen bg-slate-50 text-slate-900">
+    <div className="admin-shell min-h-screen bg-background text-foreground">
       <div className="flex min-h-screen">
 
         {/* DESKTOP SIDEBAR */}
-        <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-6 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto print:hidden">
+        <aside className="hidden w-64 shrink-0 border-r border-line bg-surface p-6 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto print:hidden">
           <Sidebar />
         </aside>
 
         {/* MOBILE SIDEBAR */}
         {menuOpen && (
-          <>
-            <button
-              type="button"
-              aria-label="Close sidebar"
-              onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
-            />
-
-            <aside className="fixed inset-y-0 left-0 z-50 w-[78vw] max-w-72 overflow-y-auto bg-white px-4 py-5 shadow-xl lg:hidden">
+          <Dialog
+            id="admin-menu"
+            aria-label="Admin navigation"
+            onDismiss={() => setMenuOpen(false)}
+            className="si-overlay fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[78vw] max-w-72 overflow-y-auto px-4 py-5 lg:hidden"
+          >
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Close menu"
-                className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="absolute right-3 top-4 rounded-lg p-1.5 text-muted hover:bg-hover"
               >
                 <X size={21} />
               </button>
@@ -246,18 +259,20 @@ export default function AdminLayout() {
               <Sidebar
                 onNavigate={() => setMenuOpen(false)}
               />
-            </aside>
-          </>
+            </Dialog>
         )}
 
         {/* CONTENT */}
         <div className="min-w-0 flex-1">
 
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:hidden print:hidden">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur lg:hidden print:hidden">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open admin menu"
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? "admin-menu" : undefined}
+              className="si-icon-action"
             >
               <Menu size={25} />
             </button>
@@ -272,7 +287,7 @@ export default function AdminLayout() {
           {storageError && (
             <div
               role="alert"
-              className="bg-red-50 px-5 py-3 text-sm font-semibold text-red-700"
+              className="bg-danger-soft px-5 py-3 text-sm font-semibold text-danger"
             >
               {storageError}
             </div>

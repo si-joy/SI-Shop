@@ -90,7 +90,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <div className="fixed right-4 top-4 z-50"><ThemeToggle /></div>
 
       <div className="w-full max-w-md">
@@ -100,33 +100,33 @@ export default function AdminLogin() {
 
           <Link
             to="/"
-            className="inline-block text-3xl font-extrabold tracking-tight text-slate-900"
+            className="inline-block text-3xl font-extrabold tracking-tight text-foreground"
           >
             SI Shop
-            <span className="text-indigo-600">.</span>
+            <span className="text-brand">.</span>
           </Link>
 
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="mt-3 text-sm text-muted">
             Secure Administration Portal
           </p>
 
         </div>
 
         {/* LOGIN CARD */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/50">
+        <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-xl shadow-slate-200/50">
 
           {/* CARD HEADER */}
-          <div className="border-b border-slate-100 bg-gradient-to-r from-indigo-50 to-white px-7 py-8 text-center">
+          <div className="border-b border-line bg-subtle px-7 py-8 text-center">
 
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/20">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-action text-white shadow-lg shadow-indigo-600/20">
               <LockKeyhole size={30} />
             </div>
 
-            <h1 className="mt-5 text-2xl font-extrabold text-slate-900">
+            <h1 className="mt-5 text-2xl font-extrabold text-foreground">
               Admin Login
             </h1>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-muted">
               Sign in to manage your SI Shop store.
             </p>
 
@@ -138,7 +138,7 @@ export default function AdminLogin() {
             {error && (
               <div
                 role="alert"
-                className="mb-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                className="mb-6 flex items-start gap-2 rounded-xl border border-red-200 bg-danger-soft p-4 text-sm text-danger"
               >
                 <AlertCircle
                   size={18}
@@ -151,7 +151,7 @@ export default function AdminLogin() {
 
             {/* VERIFY SESSION */}
             {loading ? (
-              <div className="flex flex-col items-center py-12 text-indigo-600">
+              <div className="flex flex-col items-center py-12 text-brand">
                 <Loader2
                   size={30}
                   className="animate-spin"
@@ -166,15 +166,15 @@ export default function AdminLogin() {
               /* UNAUTHORIZED USER */
               <div className="text-center">
 
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger-soft text-danger">
                   <AlertCircle size={28} />
                 </div>
 
-                <h2 className="mt-4 text-lg font-extrabold text-slate-900">
+                <h2 className="mt-4 text-lg font-extrabold text-foreground">
                   Access Denied
                 </h2>
 
-                <p className="mt-3 text-sm leading-6 text-slate-500">
+                <p className="mt-3 text-sm leading-6 text-muted">
                   This account does not have permission
                   to access the SI Shop Admin Dashboard.
                 </p>
@@ -182,14 +182,14 @@ export default function AdminLogin() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="mt-6 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
+                  className="mt-6 rounded-xl bg-action px-6 py-3 text-sm font-bold text-white transition hover:bg-action-hover"
                 >
                   Sign Out
                 </button>
 
               </div>
             ) : user && isAdmin ? (
-              <div className="py-10 text-center text-sm font-semibold text-indigo-600">
+              <div className="py-10 text-center text-sm font-semibold text-brand">
                 Redirecting to dashboard...
               </div>
             ) : (
@@ -204,7 +204,7 @@ export default function AdminLogin() {
                 <div>
                   <label
                     htmlFor="admin-email"
-                    className="mb-2 block text-sm font-bold text-slate-700"
+                    className="mb-2 block text-sm font-bold text-secondary"
                   >
                     Email Address
                   </label>
@@ -212,7 +212,7 @@ export default function AdminLogin() {
                   <div className="relative">
                     <Mail
                       size={19}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
                     />
 
                     <input
@@ -225,7 +225,7 @@ export default function AdminLogin() {
                       required
                       autoComplete="username"
                       placeholder="Enter admin email"
-                      className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+                      className="h-12 w-full rounded-xl border border-line bg-background pl-12 pr-4 text-sm text-foreground outline-none transition focus:border-indigo-500 focus:bg-hover focus:ring-2 focus:ring-indigo-100"
                     />
                   </div>
                 </div>
@@ -234,7 +234,7 @@ export default function AdminLogin() {
                 <div>
                   <label
                     htmlFor="admin-password"
-                    className="mb-2 block text-sm font-bold text-slate-700"
+                    className="mb-2 block text-sm font-bold text-secondary"
                   >
                     Password
                   </label>
@@ -243,7 +243,7 @@ export default function AdminLogin() {
 
                     <LockKeyhole
                       size={19}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
                     />
 
                     <input
@@ -260,7 +260,7 @@ export default function AdminLogin() {
                       required
                       autoComplete="current-password"
                       placeholder="Enter your password"
-                      className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-12 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+                      className="h-12 w-full rounded-xl border border-line bg-background pl-12 pr-12 text-sm text-foreground outline-none transition focus:border-indigo-500 focus:bg-hover focus:ring-2 focus:ring-indigo-100"
                     />
 
                     <button
@@ -275,7 +275,7 @@ export default function AdminLogin() {
                           (previous) => !previous
                         )
                       }
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-indigo-600"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-muted transition hover:text-brand"
                     >
                       {showPassword ? (
                         <EyeOff size={19} />
@@ -291,7 +291,7 @@ export default function AdminLogin() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-action px-5 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting ? (
                     <>
@@ -315,10 +315,10 @@ export default function AdminLogin() {
           </div>
 
           {/* CARD FOOTER */}
-          <div className="flex items-center justify-center gap-2 border-t border-slate-100 bg-slate-50 px-6 py-5 text-xs text-slate-500">
+          <div className="flex items-center justify-center gap-2 border-t border-line bg-background px-6 py-5 text-xs text-muted">
             <ShieldCheck
               size={16}
-              className="text-indigo-600"
+              className="text-brand"
             />
             Protected by SI Shop Secure Authentication
           </div>
@@ -329,7 +329,7 @@ export default function AdminLogin() {
         <div className="mt-7 text-center">
           <Link
             to="/"
-            className="text-sm font-semibold text-slate-500 transition hover:text-indigo-600"
+            className="text-sm font-semibold text-muted transition hover:text-brand"
           >
             ← Back to SI Shop Store
           </Link>

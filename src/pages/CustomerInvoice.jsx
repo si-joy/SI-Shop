@@ -30,11 +30,11 @@ export default function CustomerInvoice() {
   if (error) {
     return (
       <main className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
-        <p className="font-semibold text-slate-700">{error}</p>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="font-semibold text-secondary">{error}</p>
+        <p className="mt-2 text-sm text-muted">
           The invoice can only be viewed from the device the order was placed on.
         </p>
-        <Link to="/" className="mt-5 font-bold text-indigo-600">
+        <Link to="/" className="mt-5 font-bold text-brand">
           Back to Home
         </Link>
       </main>
@@ -44,7 +44,7 @@ export default function CustomerInvoice() {
   if (!data) {
     return (
       <main className="flex min-h-screen items-center justify-center">
-        <Loader2 size={32} className="animate-spin text-indigo-600" />
+        <Loader2 size={32} className="animate-spin text-brand" />
       </main>
     );
   }

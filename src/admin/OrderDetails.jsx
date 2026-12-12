@@ -47,10 +47,10 @@ import { ChooseSelfDelivery, RedirectParcel, SelfDeliveryCard } from "./Delivery
 import { API_URL } from "../lib/api";
 
 const courierColors = {
-  not_booked: "bg-slate-100 text-slate-700",
-  booking: "bg-indigo-100 text-indigo-700",
-  booked: "bg-green-100 text-green-700",
-  needs_review: "bg-amber-100 text-amber-800",
+  not_booked: "bg-subtle text-secondary",
+  booking: "bg-selected text-brand",
+  booked: "bg-green-100 text-success",
+  needs_review: "bg-amber-100 text-warning",
 };
 
 function readableStatus(value) {
@@ -672,10 +672,10 @@ export default function OrderDetails() {
         <div className="text-center">
           <Loader2
             size={35}
-            className="mx-auto animate-spin text-indigo-600"
+            className="mx-auto animate-spin text-brand"
           />
 
-          <p className="mt-4 font-semibold text-slate-600">
+          <p className="mt-4 font-semibold text-secondary">
             Loading Order Details...
           </p>
         </div>
@@ -692,14 +692,14 @@ export default function OrderDetails() {
         </h1>
 
         {error && (
-          <p className="mt-3 text-sm text-red-600">
+          <p className="mt-3 text-sm text-danger">
             {error}
           </p>
         )}
 
         <Link
           to="/admin/orders"
-          className="mt-4 inline-block text-indigo-600"
+          className="mt-4 inline-block text-brand"
         >
           Back to Orders
         </Link>
@@ -724,7 +724,7 @@ export default function OrderDetails() {
         {/* BACK */}
         <Link
           to="/admin/orders"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-brand"
         >
           <ArrowLeft size={17} />
           Back to Orders
@@ -733,11 +733,11 @@ export default function OrderDetails() {
         {/* HEADER */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-slate-900">
+            <h1 className="text-3xl font-extrabold text-foreground">
               Order #{String(order.id).slice(0, 8)}
             </h1>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-muted">
               {order.createdAt
                 ? new Date(
                     order.createdAt
@@ -749,7 +749,7 @@ export default function OrderDetails() {
           <div className="flex flex-wrap gap-2">
           <a
             href={`tel:${order.phone}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 hover:text-indigo-600"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold text-secondary hover:text-brand"
           >
             <Phone size={17} />
             Call
@@ -759,7 +759,7 @@ export default function OrderDetails() {
             href={`https://wa.me/88${order.phone}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 hover:text-green-600"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold text-secondary hover:text-success"
           >
             <MessageCircle size={17} />
             WhatsApp
@@ -768,7 +768,7 @@ export default function OrderDetails() {
           <Link
             to={`/admin/orders/${order.id}/invoice`}
             target="_blank"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 hover:text-indigo-600"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold text-secondary hover:text-brand"
           >
             <Printer size={17} />
             Invoice
@@ -777,7 +777,7 @@ export default function OrderDetails() {
           <Link
             to={`/admin/cards?ids=${order.id}`}
             target="_blank"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 hover:text-pink-600"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold text-secondary hover:text-pink-600"
           >
             <Heart size={17} />
             Thank You Card
@@ -787,7 +787,7 @@ export default function OrderDetails() {
             type="button"
             disabled={isBusy || hasChanges}
             onClick={handleRefresh}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold text-secondary disabled:opacity-50"
           >
             <RefreshCw size={17} />
             Refresh
@@ -801,7 +801,7 @@ export default function OrderDetails() {
               setParcelRemoved(false);
               setDeleteOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-surface px-4 py-3 text-sm font-bold text-danger hover:bg-danger-soft disabled:opacity-50"
           >
             <Trash2 size={17} />
             Delete
@@ -814,7 +814,7 @@ export default function OrderDetails() {
             title="Delete this order?"
             onClose={() => !deleting && setDeleteOpen(false)}
           >
-            <p className="text-sm leading-6 text-slate-600">
+            <p className="text-sm leading-6 text-secondary">
               Order <strong>#{String(order.id).slice(0, 8).toUpperCase()}</strong> of{" "}
               <strong>{order.customerName}</strong> will be removed permanently.
               It will no longer count in sales, profit, customers or reports.
@@ -822,13 +822,13 @@ export default function OrderDetails() {
                 ? " Its products will be put back into stock."
                 : ""}
             </p>
-            <p className="mt-2 text-sm font-semibold text-red-600">
+            <p className="mt-2 text-sm font-semibold text-danger">
               This cannot be undone. Use it for test orders or mistakes. For a
               real order the customer cancelled, set the status to Cancelled instead.
             </p>
 
             {hasParcel && (
-              <label className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <label className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-warning-soft p-3 text-sm text-warning">
                 <input
                   type="checkbox"
                   checked={parcelRemoved}
@@ -843,7 +843,7 @@ export default function OrderDetails() {
             )}
 
             {deleteError && (
-              <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
+              <p role="alert" className="mt-3 rounded-xl bg-danger-soft p-3 text-sm font-semibold text-danger">
                 {deleteError}
               </p>
             )}
@@ -853,7 +853,7 @@ export default function OrderDetails() {
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteOpen(false)}
-                className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-50"
+                className="flex-1 rounded-xl border border-line px-4 py-3 text-sm font-bold text-secondary disabled:opacity-50"
               >
                 Keep order
               </button>
@@ -874,7 +874,7 @@ export default function OrderDetails() {
         {success && (
           <div
             role="status"
-            className="mt-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-700"
+            className="mt-6 flex items-start gap-3 rounded-xl border border-green-200 bg-success-soft p-4 text-sm font-semibold text-success"
           >
             <CheckCircle2
               size={19}
@@ -888,7 +888,7 @@ export default function OrderDetails() {
         {error && (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700"
+            className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-danger-soft p-4 text-sm font-semibold text-danger"
           >
             <AlertCircle
               size={19}
@@ -899,19 +899,19 @@ export default function OrderDetails() {
         )}
 
         {/* INVENTORY STATUS */}
-        <div className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+        <div className="mt-6 rounded-xl border border-indigo-100 bg-hover p-4">
           <div className="flex items-center gap-3">
             <PackageCheck
               size={20}
-              className="text-indigo-600"
+              className="text-brand"
             />
 
             <div>
-              <p className="text-sm font-bold text-slate-900">
+              <p className="text-sm font-bold text-foreground">
                 Inventory Status
               </p>
 
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-secondary">
                 {order.stockDeducted
                   ? "Stock has been deducted for this order."
                   : "Stock has not been deducted yet."}
@@ -924,7 +924,7 @@ export default function OrderDetails() {
         {order.redirectedFrom && (
           <Link
             to={`/admin/orders/${order.redirectedFrom}`}
-            className="mt-6 block rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+            className="mt-6 block rounded-xl border border-amber-200 bg-warning-soft p-3 text-sm text-warning"
           >
             This parcel was refused by another customer and sent here.{" "}
             <b className="underline">Open order #{String(order.redirectedFrom).slice(0, 8).toUpperCase()}</b>
@@ -933,7 +933,7 @@ export default function OrderDetails() {
         {order.redirectedTo && (
           <Link
             to={`/admin/orders/${order.redirectedTo}`}
-            className="mt-6 block rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+            className="mt-6 block rounded-xl border border-amber-200 bg-warning-soft p-3 text-sm text-warning"
           >
             The customer refused this parcel. It was sent to a new customer:{" "}
             <b className="underline">Open order #{String(order.redirectedTo).slice(0, 8).toUpperCase()}</b>
@@ -950,19 +950,19 @@ export default function OrderDetails() {
             }}
           />
         ) : (
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+              <div className="rounded-xl bg-hover p-3 text-brand">
                 <Truck size={22} />
               </div>
 
               <div>
-                <h2 className="text-lg font-extrabold text-slate-900">
+                <h2 className="text-lg font-extrabold text-foreground">
                   Steadfast Courier
                 </h2>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   Parcel booking and tracking
                 </p>
               </div>
@@ -971,7 +971,7 @@ export default function OrderDetails() {
             <span
               className={`rounded-full px-3 py-1.5 text-xs font-bold capitalize ${
                 courierColors[order.bookingStatus] ||
-                "bg-slate-100 text-slate-700"
+                "bg-subtle text-secondary"
               }`}
             >
               {readableStatus(
@@ -997,7 +997,7 @@ export default function OrderDetails() {
                     href={`https://steadfast.com.bd/t/${order.trackingCode}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-indigo-600 hover:underline"
+                    className="text-brand hover:underline"
                   >
                     {order.trackingCode}
                   </a>
@@ -1023,11 +1023,11 @@ export default function OrderDetails() {
               ],
             ].map(([label, value]) => (
               <div key={label}>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted">
                   {label}
                 </p>
 
-                <p className="mt-1 break-all text-sm font-bold text-slate-900">
+                <p className="mt-1 break-all text-sm font-bold text-foreground">
                   {value}
                 </p>
               </div>
@@ -1035,18 +1035,18 @@ export default function OrderDetails() {
           </div>
 
           {order.courierError && (
-            <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-warning-soft p-4">
               <ShieldAlert
                 size={19}
-                className="mt-0.5 shrink-0 text-amber-600"
+                className="mt-0.5 shrink-0 text-warning"
               />
 
               <div>
-                <p className="text-sm font-bold text-amber-800">
+                <p className="text-sm font-bold text-warning">
                   Courier Booking Requires Attention
                 </p>
 
-                <p className="mt-1 break-words text-xs leading-5 text-amber-700">
+                <p className="mt-1 break-words text-xs leading-5 text-warning">
                   {order.courierError}
                 </p>
               </div>
@@ -1054,7 +1054,7 @@ export default function OrderDetails() {
           )}
 
           {courierLocked && (
-            <div className="mt-5 flex items-start gap-2 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
+            <div className="mt-5 flex items-start gap-2 border-t border-line pt-4 text-xs leading-5 text-muted">
               <LockKeyhole size={16} />
               <p>
                 Booked in Steadfast. Delivered,
@@ -1071,7 +1071,7 @@ export default function OrderDetails() {
               type="button"
               onClick={handleSteadfastSync}
               disabled={isBusy || hasChanges}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-bold text-indigo-600 hover:bg-indigo-50 disabled:opacity-50"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-surface px-4 py-2.5 text-sm font-bold text-brand hover:bg-hover disabled:opacity-50"
             >
               <RefreshCw size={16} />
               Sync status from Steadfast
@@ -1082,13 +1082,13 @@ export default function OrderDetails() {
 {["confirmed", "processing"].includes(order.status) &&
  ["not_booked", "booking_failed"].includes(order.bookingStatus) &&
  !order.consignmentId && (
-  <div className="mt-5 rounded-xl border border-indigo-200 bg-indigo-50 p-4">
+  <div className="mt-5 rounded-xl border border-indigo-200 bg-hover p-4">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p className="text-sm font-bold text-indigo-900">
           Ready for Steadfast Booking
         </p>
-        <p className="mt-1 text-xs text-indigo-700">
+        <p className="mt-1 text-xs text-brand">
           Creates the parcel with the final total (after discount) as COD. The order moves to Shipped.
         </p>
       </div>
@@ -1097,7 +1097,7 @@ export default function OrderDetails() {
         type="button"
         onClick={handleSteadfastBooking}
         disabled={isBusy || hasChanges}
-        className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+        className="inline-flex items-center justify-center gap-2 rounded-xl bg-action px-5 py-3 text-sm font-bold text-white hover:bg-action-hover disabled:opacity-50"
       >
         <Truck size={17} />
         Book Steadfast Parcel
@@ -1133,7 +1133,7 @@ export default function OrderDetails() {
               href="https://portal.packzy.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-bold text-brand hover:underline"
             >
               Open Steadfast Merchant Portal
               <ExternalLink size={14} />
@@ -1144,7 +1144,7 @@ export default function OrderDetails() {
 
         {/* CUSTOMER AND MANAGEMENT */}
         <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+          <section className="rounded-2xl border border-line bg-surface p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-extrabold">
                 Customer Information
@@ -1155,7 +1155,7 @@ export default function OrderDetails() {
                   type="button"
                   disabled={isBusy}
                   onClick={() => setEditingCustomer(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-brand hover:bg-hover"
                 >
                   <Pencil size={14} />
                   Edit
@@ -1167,13 +1167,13 @@ export default function OrderDetails() {
               <div
                 className={`mt-4 rounded-xl p-3 text-xs ${
                   ["risky", "blocked"].includes(customerHistory.badge)
-                    ? "bg-red-50 text-red-800"
-                    : "bg-slate-50 text-slate-600"
+                    ? "bg-danger-soft text-danger"
+                    : "bg-background text-secondary"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <CustomerBadge badge={customerHistory.badge} />
-                  <Link to="/admin/customers" className="font-bold text-indigo-600">
+                  <Link to="/admin/customers" className="font-bold text-brand">
                     All customers
                   </Link>
                 </div>
@@ -1202,7 +1202,7 @@ export default function OrderDetails() {
                   ["upazila", "Upazila / Thana", "text"],
                 ].map(([key, label, type]) => (
                   <label key={key} className="block">
-                    <span className="text-slate-500">
+                    <span className="text-muted">
                       {label}
                     </span>
                     <input
@@ -1216,13 +1216,13 @@ export default function OrderDetails() {
                         }));
                         setSuccess("");
                       }}
-                      className="mt-1 w-full rounded-xl border border-slate-200 p-2.5 font-semibold outline-none focus:border-indigo-500"
+                      className="mt-1 w-full rounded-xl border border-line p-2.5 font-semibold outline-none focus:border-indigo-500"
                     />
                   </label>
                 ))}
 
                 <label className="block">
-                  <span className="text-slate-500">
+                  <span className="text-muted">
                     Address
                   </span>
                   <textarea
@@ -1236,11 +1236,11 @@ export default function OrderDetails() {
                       }));
                       setSuccess("");
                     }}
-                    className="mt-1 w-full rounded-xl border border-slate-200 p-2.5 font-semibold outline-none focus:border-indigo-500"
+                    className="mt-1 w-full rounded-xl border border-line p-2.5 font-semibold outline-none focus:border-indigo-500"
                   />
                 </label>
 
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted">
                   Changing the district between Dhaka and
                   outside Dhaka updates the delivery charge
                   when you save.
@@ -1253,7 +1253,7 @@ export default function OrderDetails() {
                     setCustomer(customerFromOrder(order));
                     setEditingCustomer(false);
                   }}
-                  className="text-xs font-bold text-slate-500 hover:text-red-600"
+                  className="text-xs font-bold text-muted hover:text-danger"
                 >
                   Discard customer changes
                 </button>
@@ -1263,11 +1263,11 @@ export default function OrderDetails() {
               {customerFields.map(
                 ([label, value]) => (
                   <div key={label}>
-                    <dt className="text-slate-500">
+                    <dt className="text-muted">
                       {label}
                     </dt>
 
-                    <dd className="mt-1 break-words font-semibold text-slate-900">
+                    <dd className="mt-1 break-words font-semibold text-foreground">
                       {value || "—"}
                     </dd>
                   </div>
@@ -1277,12 +1277,12 @@ export default function OrderDetails() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+          <section className="rounded-2xl border border-line bg-surface p-6">
             <h2 className="text-lg font-extrabold">
               Order Management
             </h2>
 
-            <label className="mt-5 block text-sm font-semibold text-slate-700">
+            <label className="mt-5 block text-sm font-semibold text-secondary">
               Order Status
 
               <select
@@ -1295,7 +1295,7 @@ export default function OrderDetails() {
                   setStatus(event.target.value);
                   setSuccess("");
                 }}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 capitalize outline-none focus:border-indigo-500 disabled:opacity-50"
+                className="mt-2 w-full rounded-xl border border-line bg-surface p-3 capitalize outline-none focus:border-indigo-500 disabled:opacity-50"
               >
                 {statusOptions.map((item) => (
                   <option
@@ -1308,14 +1308,14 @@ export default function OrderDetails() {
               </select>
             </label>
 
-            <p className="mt-3 text-xs leading-5 text-slate-500">
+            <p className="mt-3 text-xs leading-5 text-muted">
               Pending orders do not deduct stock.
               Confirming deducts stock once. Cancelled
               or returned orders get their stock back.
               Delivered COD orders are marked paid.
             </p>
 
-            <label className="mt-5 block text-sm font-semibold text-slate-700">
+            <label className="mt-5 block text-sm font-semibold text-secondary">
               Payment Status
 
               <select
@@ -1325,7 +1325,7 @@ export default function OrderDetails() {
                   setPaymentStatus(event.target.value);
                   setSuccess("");
                 }}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 capitalize outline-none focus:border-indigo-500 disabled:opacity-50"
+                className="mt-2 w-full rounded-xl border border-line bg-surface p-3 capitalize outline-none focus:border-indigo-500 disabled:opacity-50"
               >
                 {paymentStatuses.map((item) => (
                   <option key={item} value={item}>
@@ -1335,7 +1335,7 @@ export default function OrderDetails() {
               </select>
             </label>
 
-            <label className="mt-5 block text-sm font-semibold text-slate-700">
+            <label className="mt-5 block text-sm font-semibold text-secondary">
               Discount (৳)
 
               <input
@@ -1348,10 +1348,10 @@ export default function OrderDetails() {
                   setDiscount(event.target.value);
                   setSuccess("");
                 }}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 outline-none focus:border-indigo-500 disabled:opacity-50"
+                className="mt-2 w-full rounded-xl border border-line bg-surface p-3 outline-none focus:border-indigo-500 disabled:opacity-50"
               />
 
-              <span className="mt-1.5 block text-xs font-normal text-slate-500">
+              <span className="mt-1.5 block text-xs font-normal text-muted">
                 {canEditCustomer
                   ? "Discount agreed on the phone. The new total is used for the courier COD amount."
                   : "Discount is locked after shipping or courier booking."}
@@ -1359,7 +1359,7 @@ export default function OrderDetails() {
             </label>
 
             {/* COURIER COST (for profit report) */}
-            <label className="mt-5 block text-sm font-semibold text-slate-700">
+            <label className="mt-5 block text-sm font-semibold text-secondary">
               Courier charge you paid (৳)
 
               <input
@@ -1377,17 +1377,17 @@ export default function OrderDetails() {
                   setCourierCost(event.target.value);
                   setSuccess("");
                 }}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 outline-none focus:border-indigo-500 disabled:opacity-50"
+                className="mt-2 w-full rounded-xl border border-line bg-surface p-3 outline-none focus:border-indigo-500 disabled:opacity-50"
               />
 
-              <span className="mt-1.5 block text-xs font-normal text-slate-500">
+              <span className="mt-1.5 block text-xs font-normal text-muted">
                 Leave empty to use the default rate from Settings. Only for your profit report.
               </span>
             </label>
 
             {/* RETURN / PARTIAL DELIVERY COLLECTION */}
             {status === "returned" && (
-              <label className="mt-5 block rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+              <label className="mt-5 block rounded-xl border border-amber-200 bg-warning-soft p-4 text-sm font-semibold text-warning">
                 Amount collected from customer (৳)
 
                 <input
@@ -1401,7 +1401,7 @@ export default function OrderDetails() {
                     setReturnCollected(event.target.value);
                     setSuccess("");
                   }}
-                  className="mt-2 w-full rounded-xl border border-amber-200 bg-white p-3 outline-none focus:border-amber-500 disabled:opacity-50"
+                  className="mt-2 w-full rounded-xl border border-amber-200 bg-surface p-3 outline-none focus:border-amber-500 disabled:opacity-50"
                 />
 
                 <span className="mt-1.5 block text-xs font-normal">
@@ -1428,7 +1428,7 @@ export default function OrderDetails() {
             {!courierLocked &&
               status === "confirmed" &&
               order.status === "pending" && (
-                <div className="mt-4 flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs leading-5 text-indigo-700">
+                <div className="mt-4 flex items-start gap-2 rounded-xl border border-indigo-200 bg-hover p-3 text-xs leading-5 text-brand">
                   <Truck
                     size={17}
                     className="mt-0.5 shrink-0"
@@ -1442,7 +1442,7 @@ export default function OrderDetails() {
                 </div>
               )}
 
-            <label className="mt-5 block text-sm font-semibold text-slate-700">
+            <label className="mt-5 block text-sm font-semibold text-secondary">
               Admin Note
 
               <textarea
@@ -1455,19 +1455,19 @@ export default function OrderDetails() {
                   setSuccess("");
                 }}
                 placeholder="Customer phone confirmation details..."
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-indigo-500 disabled:opacity-50"
+                className="mt-2 w-full rounded-xl border border-line bg-surface p-3 text-sm outline-none focus:border-indigo-500 disabled:opacity-50"
               />
             </label>
           </section>
         </div>
 
         {/* ORDER ITEMS */}
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-extrabold text-slate-900">
+        <section className="mt-6 rounded-2xl border border-line bg-surface p-6">
+          <h2 className="text-lg font-extrabold text-foreground">
             Order Items
           </h2>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-muted">
             {canEditQuantity
               ? "Edit quantities after confirming with the customer by phone."
               : "Quantity editing is unavailable for this order."}
@@ -1477,19 +1477,19 @@ export default function OrderDetails() {
             {orderItems.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4"
+                className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold text-slate-900">
+                  <p className="font-bold text-foreground">
                     {item.name}
                   </p>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-muted">
                     {formatMoney(item.price)} each
                   </p>
                 </div>
 
-                <div className="flex items-center overflow-hidden rounded-xl border border-slate-200">
+                <div className="flex items-center overflow-hidden rounded-xl border border-line">
                   <button
                     type="button"
                     disabled={
@@ -1502,7 +1502,7 @@ export default function OrderDetails() {
                         item.quantity - 1
                       )
                     }
-                    className="flex h-10 w-10 items-center justify-center hover:bg-slate-100 disabled:opacity-30"
+                    className="flex h-10 w-10 items-center justify-center hover:bg-hover disabled:opacity-30"
                   >
                     <Minus size={16} />
                   </button>
@@ -1521,7 +1521,7 @@ export default function OrderDetails() {
                       )
                     }
                     aria-label={`Quantity of ${item.name}`}
-                    className="h-10 w-16 border-x border-slate-200 text-center text-sm font-bold outline-none disabled:bg-slate-50"
+                    className="h-10 w-16 border-x border-line text-center text-sm font-bold outline-none disabled:bg-background"
                   />
 
                   <button
@@ -1536,13 +1536,13 @@ export default function OrderDetails() {
                         item.quantity + 1
                       )
                     }
-                    className="flex h-10 w-10 items-center justify-center hover:bg-slate-100 disabled:opacity-30"
+                    className="flex h-10 w-10 items-center justify-center hover:bg-hover disabled:opacity-30"
                   >
                     <Plus size={16} />
                   </button>
                 </div>
 
-                <strong className="min-w-24 text-right text-sm text-slate-900">
+                <strong className="min-w-24 text-right text-sm text-foreground">
                   {formatMoney(
                     item.price * item.quantity
                   )}
@@ -1553,14 +1553,14 @@ export default function OrderDetails() {
         </section>
 
         {/* TOTALS */}
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-extrabold text-slate-900">
+        <section className="mt-6 rounded-2xl border border-line bg-surface p-6">
+          <h2 className="text-lg font-extrabold text-foreground">
             Order Totals
           </h2>
 
           <div className="mt-5 space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">
+              <span className="text-muted">
                 Subtotal
               </span>
               <strong>
@@ -1569,7 +1569,7 @@ export default function OrderDetails() {
             </div>
 
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">
+              <span className="text-muted">
                 Delivery Charge
               </span>
               <strong>
@@ -1580,7 +1580,7 @@ export default function OrderDetails() {
             </div>
 
             {discountValue > 0 && (
-              <div className="flex justify-between text-sm text-green-700">
+              <div className="flex justify-between text-sm text-success">
                 <span>Discount</span>
                 <strong>
                   −{formatMoney(discountValue)}
@@ -1588,11 +1588,11 @@ export default function OrderDetails() {
               </div>
             )}
 
-            <div className="flex justify-between border-t border-slate-200 pt-4">
+            <div className="flex justify-between border-t border-line pt-4">
               <span className="text-lg font-extrabold">
                 Grand Total
               </span>
-              <strong className="text-xl font-extrabold text-indigo-600">
+              <strong className="text-xl font-extrabold text-brand">
                 {formatMoney(newTotal)}
               </strong>
             </div>
@@ -1600,30 +1600,30 @@ export default function OrderDetails() {
         </section>
 
         {/* STATUS HISTORY */}
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-            <History size={19} className="text-indigo-600" />
+        <section className="mt-6 rounded-2xl border border-line bg-surface p-6">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-foreground">
+            <History size={19} className="text-brand" />
             Order Timeline
           </h2>
 
           {history.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">
+            <p className="mt-3 text-sm text-muted">
               No status changes recorded yet.
             </p>
           ) : (
-            <ol className="mt-5 space-y-4 border-l-2 border-slate-100 pl-5">
+            <ol className="mt-5 space-y-4 border-l-2 border-line pl-5">
               {history.map((entry) => (
                 <li key={entry.id} className="relative">
-                  <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-indigo-600 ring-2 ring-indigo-100" />
+                  <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-action ring-2 ring-indigo-100" />
 
-                  <p className="text-sm font-bold capitalize text-slate-900">
+                  <p className="text-sm font-bold capitalize text-foreground">
                     {entry.from_status &&
                     entry.from_status !== entry.to_status
                       ? `${entry.from_status} → ${entry.to_status}`
                       : entry.to_status}
                   </p>
 
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-muted">
                     {formatDateTime(entry.changed_at)}
                     {entry.changed_by
                       ? ` · ${entry.changed_by}`
@@ -1631,7 +1631,7 @@ export default function OrderDetails() {
                   </p>
 
                   {entry.note && (
-                    <p className="mt-1 text-xs text-slate-600">
+                    <p className="mt-1 text-xs text-secondary">
                       {entry.note}
                     </p>
                   )}
@@ -1643,7 +1643,7 @@ export default function OrderDetails() {
 
         {/* SAVE BUTTON */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             {hasChanges
               ? "You have unsaved order changes."
               : "Order details are up to date."}
@@ -1653,7 +1653,7 @@ export default function OrderDetails() {
             type="button"
             onClick={handleSave}
             disabled={isBusy || !hasChanges}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-action px-6 py-3 text-sm font-bold text-white transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
               <>
@@ -1681,7 +1681,7 @@ export default function OrderDetails() {
           </button>
         </div>
 
-        <div className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-400">
+        <div className="mt-5 flex items-start gap-2 text-xs leading-5 text-muted">
           <Package
             size={15}
             className="mt-0.5 shrink-0"

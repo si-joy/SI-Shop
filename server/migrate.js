@@ -1,4 +1,4 @@
-// LUMISO DATABASE MIGRATIONS
+// SI SHOP DATABASE MIGRATIONS
 // Run: npm run migrate
 // Applies every new .sql file in server/migrations once, in name order.
 import dotenv from "dotenv";
@@ -28,8 +28,19 @@ async function main() {
   const client = await pool.connect();
 
   try {
+    const legacy = await client.query(`
+      SELECT tablename FROM pg_tables
+      WHERE schemaname = 'public' AND tablename IN (
+        'lumiso_admin_accounts', 'lumiso_sessions', 'lumiso_settings',
+        'lumiso_migrations', 'lumiso_customers', 'lumiso_customer_orders'
+      )
+    `);
+    if (legacy.rowCount) {
+      throw new Error("Legacy Lumiso tables detected. Use a separate fresh SI Shop database.");
+    }
+
     await client.query(`
-      CREATE TABLE IF NOT EXISTS public.lumiso_migrations (
+      CREATE TABLE IF NOT EXISTS public.si_shop_migrations (
         name text PRIMARY KEY,
         applied_at timestamptz NOT NULL DEFAULT NOW()
       )
@@ -38,7 +49,7 @@ async function main() {
     const done = new Set(
       (
         await client.query(
-          "SELECT name FROM public.lumiso_migrations"
+          "SELECT name FROM public.si_shop_migrations"
         )
       ).rows.map((row) => row.name)
     );
@@ -61,7 +72,7 @@ async function main() {
         await client.query("BEGIN");
         await client.query(sqlText);
         await client.query(
-          "INSERT INTO public.lumiso_migrations (name) VALUES ($1)",
+          "INSERT INTO public.si_shop_migrations (name) VALUES ($1)",
           [file]
         );
         await client.query("COMMIT");

@@ -20,8 +20,8 @@ export default function OrderInvoice() {
   if (error) {
     return (
       <main className="p-10 text-center">
-        <p className="font-semibold text-red-600">{error}</p>
-        <Link to="/admin/orders" className="mt-4 inline-block text-indigo-600">
+        <p className="font-semibold text-danger">{error}</p>
+        <Link to="/admin/orders" className="mt-4 inline-block text-brand">
           Back to Orders
         </Link>
       </main>
@@ -31,7 +31,7 @@ export default function OrderInvoice() {
   if (!data) {
     return (
       <main className="flex min-h-screen items-center justify-center">
-        <Loader2 size={32} className="animate-spin text-indigo-600" />
+        <Loader2 size={32} className="animate-spin text-brand" />
       </main>
     );
   }

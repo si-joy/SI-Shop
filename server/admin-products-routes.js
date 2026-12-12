@@ -160,10 +160,10 @@ export function registerAdminProductRoutes(
       });
     }
 
-    if (error?.code === "23503") {
+    if (error?.code === "23503" || error?.code === "23001") {
       return res.status(409).json({
         success: false,
-        message: "Cannot delete a product referenced by orders",
+        message: "This product is linked to an order. Set it to inactive to hide it from the shop and keep its order history.",
       });
     }
 
@@ -378,11 +378,18 @@ export function registerAdminProductRoutes(
       }
 
       try {
-        const result = await sql`
-          DELETE FROM public.products
-          WHERE id = ${productId}
-          RETURNING id
-        `;
+        const remove = sql`DELETE FROM public.products WHERE id = ${productId} RETURNING id`;
+        let result;
+        if (req.body?.confirmed === true) {
+          const results = await sql.transaction([
+            sql`SELECT id FROM public.products WHERE id = ${productId} FOR UPDATE`,
+            sql`UPDATE public.order_items SET product_id = NULL WHERE product_id = ${productId}`,
+            remove,
+          ]);
+          result = results[2];
+        } else {
+          result = await remove;
+        }
 
         if (!result.length) {
           return res.status(404).json({

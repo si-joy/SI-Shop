@@ -61,7 +61,7 @@ async function claimBrowserOrders(pool, req, phone) {
     `
     UPDATE public.orders o
     SET account_phone = $1
-    FROM public.lumiso_customer_orders co
+    FROM public.si_shop_customer_orders co
     WHERE co.order_id = o.id
       AND co.customer_id = $2
       AND o.phone = $1
@@ -163,7 +163,7 @@ export function registerAccountRoutes(app, pool, requireAdmin) {
         `
         SELECT o.phone, (a.phone IS NOT NULL) AS has_account
         FROM public.orders o
-        JOIN public.lumiso_customer_orders co ON co.order_id = o.id
+        JOIN public.si_shop_customer_orders co ON co.order_id = o.id
         LEFT JOIN public.customer_accounts a ON a.phone = o.phone
         WHERE o.id = $1 AND co.customer_id = $2
         LIMIT 1
@@ -210,7 +210,7 @@ export function registerAccountRoutes(app, pool, requireAdmin) {
         `
         SELECT o.phone, o.customer_name
         FROM public.orders o
-        JOIN public.lumiso_customer_orders co ON co.order_id = o.id
+        JOIN public.si_shop_customer_orders co ON co.order_id = o.id
         WHERE o.id = $1 AND co.customer_id = $2
         LIMIT 1
         `,

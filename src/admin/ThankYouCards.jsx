@@ -12,26 +12,26 @@ function Card({ card, order }) {
   const firstName = String(order.customer_name || "").trim();
 
   return (
-    <div className="thank-card relative flex flex-col overflow-hidden border border-dashed border-slate-300 bg-white p-[9mm] text-center print:border-slate-200">
+    <div className="thank-card relative flex flex-col overflow-hidden border border-dashed border-slate-300 bg-surface p-[9mm] text-center print:border-slate-200">
       <div className="absolute inset-x-0 top-0 h-[5mm] bg-night" />
 
       <div className="mt-[4mm] flex items-center justify-center gap-2">
         <Logo size="md" />
       </div>
 
-      <p className="mt-[7mm] text-[22pt] font-bold text-night">{card.title}</p>
+      <p className="mt-[7mm] text-[22pt] font-bold text-foreground">{card.title}</p>
 
-      <p className="mt-[4mm] text-[12pt] font-bold text-slate-900">প্রিয় {firstName},</p>
+      <p className="mt-[4mm] text-[12pt] font-bold text-foreground">প্রিয় {firstName},</p>
 
-      <p className="mt-[3mm] whitespace-pre-line text-[10.5pt] leading-relaxed text-slate-700">{card.message}</p>
+      <p className="mt-[3mm] whitespace-pre-line text-[10.5pt] leading-relaxed text-secondary">{card.message}</p>
 
       {card.offer && (
-        <p className="mx-auto mt-[5mm] rounded-lg border-2 border-dashed border-indigo-300 bg-indigo-50 px-3 py-2 text-[10pt] font-bold text-indigo-700">
+        <p className="mx-auto mt-[5mm] rounded-lg border-2 border-dashed border-indigo-300 bg-hover px-3 py-2 text-[10pt] font-bold text-brand">
           {card.offer}
         </p>
       )}
 
-      <div className="mt-auto pt-[4mm] text-[8.5pt] text-slate-500">
+      <div className="mt-auto pt-[4mm] text-[8.5pt] text-muted">
         <p className="font-semibold">{card.footer}</p>
         <p className="mt-1">Order #{String(order.id).slice(0, 8).toUpperCase()}</p>
       </div>
@@ -73,8 +73,8 @@ export default function ThankYouCards() {
   if (error) {
     return (
       <main className="p-10 text-center">
-        <p className="font-semibold text-red-600">{error}</p>
-        <Link to="/admin/orders" className="mt-4 inline-block text-indigo-600">
+        <p className="font-semibold text-danger">{error}</p>
+        <Link to="/admin/orders" className="mt-4 inline-block text-brand">
           Back to Orders
         </Link>
       </main>
@@ -84,13 +84,13 @@ export default function ThankYouCards() {
   if (!orders || !card) {
     return (
       <main className="flex min-h-screen items-center justify-center">
-        <Loader2 size={32} className="animate-spin text-indigo-600" />
+        <Loader2 size={32} className="animate-spin text-brand" />
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-8 print:bg-white print:p-0">
+    <main className="min-h-screen bg-subtle px-4 py-8 print:bg-white print:p-0">
       <style>{`
         .thank-card { width: 105mm; height: 148mm; box-sizing: border-box; }
         @media print {
@@ -100,24 +100,24 @@ export default function ThankYouCards() {
       `}</style>
 
       <div className="mx-auto mb-5 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link to="/admin/orders" className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600">
+        <Link to="/admin/orders" className="inline-flex items-center gap-2 text-sm font-semibold text-brand">
           <ArrowLeft size={17} />
           Back to Orders
         </Link>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-secondary">
           {orders.length} card(s) · 4 per A4 page · cut along the dashed lines
         </p>
         <div className="flex gap-2">
           <Link
             to="/admin/settings"
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600"
+            className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-bold text-secondary"
           >
             Edit text
           </Link>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-2.5 text-sm font-bold text-white hover:bg-action-hover"
           >
             <Printer size={17} />
             Print

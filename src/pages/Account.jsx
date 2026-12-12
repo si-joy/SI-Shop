@@ -92,7 +92,7 @@ export default function Account() {
   if (account === undefined) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="animate-spin text-slate-400" size={28} />
+        <Loader2 className="animate-spin text-muted" size={28} />
       </main>
     );
   }
@@ -102,12 +102,12 @@ export default function Account() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-3 py-4 sm:px-6 sm:py-10 md:py-14">
+    <main className="min-h-screen bg-background px-3 py-4 sm:px-6 sm:py-10 md:py-14">
       <div className="mx-auto max-w-2xl">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 sm:text-3xl">My orders</h1>
-            <p className="mt-0.5 text-xs text-slate-500 sm:mt-1 sm:text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 sm:p-6">
+          <div className="min-w-0 wrap-anywhere">
+            <h1 className="text-lg font-bold text-foreground sm:text-3xl">My orders</h1>
+            <p className="mt-0.5 text-xs text-muted sm:mt-1 sm:text-sm">
               {account.name ? `${account.name} · ` : ""}
               {account.phone}
             </p>
@@ -116,7 +116,7 @@ export default function Account() {
           <button
             type="button"
             onClick={logout}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-semibold text-secondary transition hover:border-slate-300 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm"
           >
             <LogOut size={15} />
             Log out
@@ -125,7 +125,7 @@ export default function Account() {
 
 
         {ordersError && (
-          <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+          <div role="alert" className="mt-8 rounded-2xl border border-red-200 bg-danger-soft p-5 text-sm text-danger">
             {ordersError}{" "}
             <button type="button" onClick={loadOrders} className="font-bold underline">
               Try again
@@ -134,10 +134,10 @@ export default function Account() {
         )}
 
         {!ordersError && orders.length === 0 && (
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-10 text-center">
+          <div className="mt-8 rounded-2xl border border-line bg-surface p-10 text-center">
             <Package className="mx-auto text-slate-300" size={40} />
-            <p className="mt-3 font-semibold text-slate-800">No orders yet</p>
-            <Link to="/shop" className="mt-4 inline-block text-sm font-bold text-indigo-600">
+            <p className="mt-3 font-semibold text-foreground">No orders yet</p>
+            <Link to="/shop" className="mt-4 inline-block text-sm font-bold text-brand">
               Browse products
             </Link>
           </div>
@@ -149,9 +149,9 @@ export default function Account() {
           ))}
         </ul>
 
-        {SUPPORT_PHONE && <p className="mt-6 text-center text-xs text-slate-500 sm:mt-10 sm:text-sm">
+        {SUPPORT_PHONE && <p className="mt-6 text-center text-xs text-muted sm:mt-10 sm:text-sm">
           Questions about an order? Call{" "}
-          <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-indigo-600">
+          <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-brand">
             {SUPPORT_PHONE}
           </a>
         </p>}
@@ -237,14 +237,14 @@ function OrderCard({ order }) {
   const itemCount = order.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
 
   return (
-    <li className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <li className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       {/* HEADER */}
       <div className="flex items-center justify-between gap-3 px-3.5 pt-3.5 sm:px-5 sm:pt-5">
         <div className="min-w-0">
-          <p className="text-[13px] font-bold tracking-tight text-slate-900 sm:text-sm">
+          <p className="text-[13px] font-bold tracking-tight text-foreground sm:text-sm">
             #{order.id.slice(0, 8).toUpperCase()}
           </p>
-          <p className="text-[11px] text-slate-500 sm:text-xs">
+          <p className="text-[11px] text-muted sm:text-xs">
             {formatDate(order.created_at)} · {itemCount} item{itemCount === 1 ? "" : "s"}
           </p>
         </div>
@@ -252,10 +252,10 @@ function OrderCard({ order }) {
         <span
           className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold sm:text-xs ${
             stopped
-              ? "bg-red-50 text-red-700"
+              ? "bg-danger-soft text-danger"
               : delivered
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-indigo-50 text-indigo-700"
+                ? "bg-success-soft text-success"
+                : "bg-hover text-brand"
           }`}
         >
           {STATUS_TEXT[order.status] || order.status}
@@ -267,7 +267,7 @@ function OrderCard({ order }) {
         {order.items.map((item, index) => {
           const content = (
             <>
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 sm:h-16 sm:w-16">
+              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-line bg-background sm:h-16 sm:w-16">
                 {item.image ? (
                   <img src={optimizeImage(item.image, 140)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 ) : (
@@ -275,14 +275,14 @@ function OrderCard({ order }) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-slate-800 sm:text-sm">
+                <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-foreground sm:text-sm">
                   {item.name}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   {money(item.price)} × {item.quantity}
                 </p>
               </div>
-              <p className="shrink-0 self-start text-[13px] font-bold text-slate-900 sm:text-sm">
+              <p className="shrink-0 self-start text-[13px] font-bold text-foreground sm:text-sm">
                 {money(Number(item.price) * Number(item.quantity))}
               </p>
             </>
@@ -302,19 +302,19 @@ function OrderCard({ order }) {
         })}
       </ul>
 
-      <div className="mx-3.5 mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 sm:mx-5">
-        <span className="text-[11px] text-slate-500 sm:text-xs">
+      <div className="mx-3.5 mt-3 flex items-center justify-between rounded-xl bg-background px-3 py-2 sm:mx-5">
+        <span className="text-[11px] text-muted sm:text-xs">
           Incl. {money(order.delivery_charge)} delivery
           {Number(order.discount) > 0 ? ` · ${money(order.discount)} off` : ""} · Cash on delivery
         </span>
-        <strong className="text-sm text-slate-900">{money(order.total)}</strong>
+        <strong className="text-sm text-foreground">{money(order.total)}</strong>
       </div>
 
       {/* TRACKING */}
-      <div className="mt-4 border-t border-slate-100 px-3.5 py-3.5 sm:px-5 sm:py-4">
+      <div className="mt-4 border-t border-line px-3.5 py-3.5 sm:px-5 sm:py-4">
         <div className="flex items-center justify-between">
-          <p className="text-[13px] font-bold text-slate-900 sm:text-sm">Tracking updates</p>
-          {loadingParcel && <Loader2 size={14} className="animate-spin text-slate-400" />}
+          <p className="text-[13px] font-bold text-foreground sm:text-sm">Tracking updates</p>
+          {loadingParcel && <Loader2 size={14} className="animate-spin text-muted" />}
         </div>
 
         <ol className="mt-3">
@@ -326,12 +326,12 @@ function OrderCard({ order }) {
                 ? "border-red-500 bg-red-500"
                 : delivered
                   ? "border-emerald-500 bg-emerald-500"
-                  : "border-indigo-600 bg-indigo-600"
-              : "border-slate-300 bg-white";
+                  : "border-indigo-600 bg-action"
+              : "border-slate-300 bg-surface";
 
             return (
               <li key={`${step.text}-${index}`} className="relative flex gap-3 pb-3.5 last:pb-0">
-                {!last && <span className="absolute left-[6px] top-4 h-full w-px bg-slate-200" />}
+                {!last && <span className="absolute left-[6px] top-4 h-full w-px bg-skeleton" />}
                 <span className={`relative mt-1 h-[13px] w-[13px] shrink-0 rounded-full border-2 ${dot}`}>
                   {latest && !stopped && !delivered && (
                     <span className="absolute inset-0 animate-ping rounded-full bg-indigo-400 opacity-40" />
@@ -340,24 +340,24 @@ function OrderCard({ order }) {
                 <div className="min-w-0 flex-1">
                   <p
                     className={`text-[13px] leading-snug sm:text-sm ${
-                      latest ? "font-semibold text-slate-900" : "text-slate-600"
+                      latest ? "font-semibold text-foreground" : "text-secondary"
                     }`}
                   >
                     {step.text}
                   </p>
                   {(step.riderName || step.riderPhone) && (
-                    <p className="mt-0.5 text-xs text-slate-600">
+                    <p className="mt-0.5 text-xs text-secondary">
                       {step.riderName}
                       {step.riderName && step.riderPhone ? " · " : ""}
                       {step.riderPhone && (
-                        <a href={`tel:${step.riderPhone}`} className="font-semibold text-emerald-700">
+                        <a href={`tel:${step.riderPhone}`} className="font-semibold text-success">
                           {step.riderPhone}
                         </a>
                       )}
                     </p>
                   )}
                   {step.at && (
-                    <p className="mt-0.5 text-[11px] text-slate-400">{formatDateTime(step.at)}</p>
+                    <p className="mt-0.5 text-[11px] text-muted">{formatDateTime(step.at)}</p>
                   )}
                 </div>
               </li>
@@ -369,7 +369,7 @@ function OrderCard({ order }) {
           <button
             type="button"
             onClick={() => setShowAll((value) => !value)}
-            className="mt-2 ml-6 text-xs font-bold text-indigo-600"
+            className="mt-2 ml-6 text-xs font-bold text-brand"
           >
             {showAll ? "Show less" : `See all ${timeline.length} updates`}
           </button>
@@ -377,10 +377,10 @@ function OrderCard({ order }) {
       </div>
 
       {/* ACTIONS */}
-      <div className="flex gap-2 border-t border-slate-100 px-3.5 py-2.5 sm:px-5 sm:py-3">
+      <div className="flex gap-2 border-t border-line px-3.5 py-2.5 sm:px-5 sm:py-3">
         <Link
           to={`/order/${order.id}/invoice`}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 sm:flex-none sm:text-sm"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-secondary transition hover:border-slate-300 sm:flex-none sm:text-sm"
         >
           <FileDown size={15} />
           Invoice
@@ -391,7 +391,7 @@ function OrderCard({ order }) {
             href={`https://steadfast.com.bd/t/${encodeURIComponent(order.tracking_code)}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 sm:flex-none sm:text-sm"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-secondary transition hover:border-slate-300 sm:flex-none sm:text-sm"
           >
             <ExternalLink size={15} />
             Steadfast page
@@ -400,7 +400,7 @@ function OrderCard({ order }) {
 
         {SUPPORT_PHONE && <a
           href={`tel:${SUPPORT_PHONE}`}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 sm:flex-none sm:text-sm"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-secondary transition hover:border-slate-300 sm:flex-none sm:text-sm"
         >
           <Phone size={15} />
           Call us
@@ -471,20 +471,20 @@ function AuthForm({ onLogin }) {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:px-4 sm:py-3 sm:text-sm";
+    "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:px-4 sm:py-3 sm:text-sm";
 
   const tabClass = (active) =>
     `flex-1 rounded-lg py-2.5 text-sm font-semibold transition ${
-      active ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+      active ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-secondary"
     }`;
 
   return (
-    <main className="flex min-h-[75vh] items-start justify-center bg-slate-50 px-3 py-5 sm:items-center sm:px-4 sm:py-14">
+    <main className="flex min-h-[75vh] items-start justify-center bg-background px-3 py-5 sm:items-center sm:px-4 sm:py-14">
       <form
         onSubmit={submit}
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:rounded-3xl sm:p-9"
+        className="w-full max-w-md rounded-2xl border border-line bg-surface p-5 sm:rounded-3xl sm:p-9"
       >
-        <div className="flex gap-1 rounded-xl bg-slate-100 p-1" role="tablist">
+        <div className="flex gap-1 rounded-xl bg-subtle p-1" role="tablist">
           <button
             type="button"
             role="tab"
@@ -505,10 +505,10 @@ function AuthForm({ onLogin }) {
           </button>
         </div>
 
-        <h1 className="mt-5 text-xl font-bold text-slate-900 sm:mt-6 sm:text-2xl">
+        <h1 className="mt-5 text-xl font-bold text-foreground sm:mt-6 sm:text-2xl">
           {isSignup ? "Create your account" : "Welcome back"}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-muted">
           {isSignup
             ? "Track all your orders in one place."
             : "Log in with your mobile number and password."}
@@ -516,7 +516,7 @@ function AuthForm({ onLogin }) {
 
         {isSignup && (
           <>
-            <label htmlFor="auth-name" className="mt-5 block text-sm font-semibold text-slate-700">
+            <label htmlFor="auth-name" className="mt-5 block text-sm font-semibold text-secondary">
               Your name
             </label>
             <input
@@ -533,7 +533,7 @@ function AuthForm({ onLogin }) {
 
         <label
           htmlFor="auth-phone"
-          className={`${isSignup ? "mt-3.5" : "mt-5"} block text-sm font-semibold text-slate-700`}
+          className={`${isSignup ? "mt-3.5" : "mt-5"} block text-sm font-semibold text-secondary`}
         >
           Mobile number
         </label>
@@ -549,7 +549,7 @@ function AuthForm({ onLogin }) {
           className={`mt-1.5 ${inputClass}`}
         />
 
-        <label htmlFor="auth-password" className="mt-3.5 block text-sm font-semibold text-slate-700">
+        <label htmlFor="auth-password" className="mt-3.5 block text-sm font-semibold text-secondary">
           {isSignup ? "Choose a password (min 6 characters)" : "Password"}
         </label>
         <div className="relative mt-1.5">
@@ -566,13 +566,13 @@ function AuthForm({ onLogin }) {
             type="button"
             onClick={() => setShowPassword((value) => !value)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-secondary"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
 
-        {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
+        {error && <p className="mt-3 text-sm font-semibold text-danger">{error}</p>}
 
         <button
           type="submit"
@@ -583,21 +583,21 @@ function AuthForm({ onLogin }) {
           {isSignup ? "Create account" : "Log in"}
         </button>
 
-        <p className="mt-5 text-center text-sm text-slate-500">
+        <p className="mt-5 text-center text-sm text-muted">
           {isSignup ? "Already have an account? " : "New here? "}
           <button
             type="button"
             onClick={() => switchMode(isSignup ? "login" : "signup")}
-            className="font-semibold text-indigo-600"
+            className="font-semibold text-brand"
           >
             {isSignup ? "Log in" : "Create an account"}
           </button>
         </p>
 
         {!isSignup && SUPPORT_PHONE && (
-          <p className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-500">
+          <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
             Forgot your password? Call{" "}
-            <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-indigo-600">
+            <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-brand">
               {SUPPORT_PHONE}
             </a>{" "}
             and we will set a new one.

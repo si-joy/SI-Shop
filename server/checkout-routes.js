@@ -47,7 +47,7 @@ export function registerCheckoutRoutes(app, pool) {
               )
             )
             OR EXISTS (
-              SELECT 1 FROM public.lumiso_customer_orders co
+              SELECT 1 FROM public.si_shop_customer_orders co
               WHERE co.order_id = o.id AND co.customer_id = $2
             )
           )
@@ -214,7 +214,7 @@ export function registerCheckoutRoutes(app, pool) {
             o.total,
             o.status
           FROM public.orders o
-          JOIN public.lumiso_customer_orders co
+          JOIN public.si_shop_customer_orders co
             ON co.order_id = o.id
           WHERE o.id = $1
             AND co.customer_id = $2
@@ -320,7 +320,7 @@ export function registerCheckoutRoutes(app, pool) {
         // CREATE / UPDATE CURRENT SESSION CUSTOMER
         await client.query(
           `
-          INSERT INTO public.lumiso_customers
+          INSERT INTO public.si_shop_customers
             (id, name, phone)
           VALUES ($1, $2, $3)
           ON CONFLICT (id)
@@ -434,7 +434,7 @@ export function registerCheckoutRoutes(app, pool) {
         // LINK ORDER TO CUSTOMER SESSION
         await client.query(
           `
-          INSERT INTO public.lumiso_customer_orders
+          INSERT INTO public.si_shop_customer_orders
             (customer_id, order_id)
           VALUES ($1, $2)
           `,
@@ -489,7 +489,7 @@ export function registerCheckoutRoutes(app, pool) {
                 o.total,
                 o.status
               FROM public.orders o
-              JOIN public.lumiso_customer_orders co
+              JOIN public.si_shop_customer_orders co
                 ON co.order_id = o.id
               WHERE o.id = $1
                 AND co.customer_id = $2

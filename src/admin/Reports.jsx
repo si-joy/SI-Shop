@@ -11,7 +11,7 @@ import { expenseCategories } from "./Expenses";
 
 const categoryLabel = Object.fromEntries(expenseCategories.map((c) => [c.value, c.label]));
 
-const profitClass = (value) => (value < 0 ? "text-red-600" : "text-green-700");
+const profitClass = (value) => (value < 0 ? "text-danger" : "text-success");
 
 function shortDay(day) {
   return new Date(`${day}T00:00:00`).toLocaleDateString("en-BD", { day: "2-digit", month: "short" });
@@ -47,7 +47,7 @@ function DailyChart({ daily }) {
             <div className="flex h-1/2 w-full items-end">
               {!negative && <div className="w-full rounded-t bg-green-500" style={{ height: `${height}%` }} />}
             </div>
-            <div className="flex h-1/2 w-full items-start border-t border-slate-200">
+            <div className="flex h-1/2 w-full items-start border-t border-line">
               {negative && <div className="w-full rounded-b bg-red-400" style={{ height: `${height}%` }} />}
             </div>
           </div>
@@ -119,13 +119,13 @@ export default function Reports() {
         </PageHeader>
 
         {/* FILTERS */}
-        <div className="mt-6 grid gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+        <div className="mt-6 grid gap-2 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:flex sm:flex-wrap sm:items-center sm:gap-3">
           <DateRangePicker value={range} onChange={setRange} />
 
           <select
             value={productId}
             onChange={(event) => setProductId(event.target.value)}
-            className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none sm:w-auto"
+            className="w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-semibold text-secondary outline-none sm:w-auto"
           >
             <option value="">All products</option>
             {products.map((p) => (
@@ -138,7 +138,7 @@ export default function Reports() {
           <select
             value={basis}
             onChange={(event) => setBasis(event.target.value)}
-            className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none sm:w-auto"
+            className="w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-semibold text-secondary outline-none sm:w-auto"
           >
             <option value="confirmed">Count confirmed orders</option>
             <option value="delivered">Count delivered orders only</option>
@@ -174,7 +174,7 @@ export default function Reports() {
               </div>
 
               {report.missingCostUnits > 0 ? (
-                <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-warning-soft p-4 text-sm text-warning">
                   <AlertTriangle size={19} className="mt-0.5 shrink-0" />
                   <p>
                     {report.missingCostUnits} sold unit(s) have no cost price, so profit looks higher than it is. Set
@@ -189,7 +189,7 @@ export default function Reports() {
 
               <div className="mt-6 grid gap-6 lg:grid-cols-3">
                 {/* BREAKDOWN */}
-                <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
                   <h2 className="text-lg font-extrabold">Calculation</h2>
                   <dl className="mt-4 space-y-2 text-sm">
                     {[
@@ -205,38 +205,38 @@ export default function Reports() {
                       ["− Ad cost", -s.adCost],
                       ["− Other expenses", -s.otherExpenses],
                     ].map(([label, value, bold]) => (
-                      <div key={label} className={`flex justify-between ${bold ? "border-t border-slate-100 pt-2 font-bold" : ""}`}>
-                        <dt className="text-slate-600">{label}</dt>
+                      <div key={label} className={`flex justify-between ${bold ? "border-t border-line pt-2 font-bold" : ""}`}>
+                        <dt className="text-secondary">{label}</dt>
                         <dd>{formatMoney(value)}</dd>
                       </div>
                     ))}
-                    <div className="flex justify-between border-t-2 border-slate-200 pt-2 text-base font-extrabold">
+                    <div className="flex justify-between border-t-2 border-line pt-2 text-base font-extrabold">
                       <dt>Net profit</dt>
                       <dd className={profitClass(s.netProfit)}>{formatMoney(s.netProfit)}</dd>
                     </div>
                   </dl>
 
                   {s.returns > 0 && (
-                    <p className={`mt-4 rounded-xl p-3 text-xs ${s.returnLoss > 0 ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}>
+                    <p className={`mt-4 rounded-xl p-3 text-xs ${s.returnLoss > 0 ? "bg-danger-soft text-danger" : "bg-success-soft text-success"}`}>
                       {s.returns} returned order(s): courier cost {formatMoney(s.returnCourierCost)}, collected{" "}
                       {formatMoney(s.returnCollected)} → {s.returnLoss > 0 ? "loss" : "covered"}{" "}
                       {formatMoney(Math.abs(s.returnLoss))}
                     </p>
                   )}
 
-                  <p className="mt-4 text-xs text-slate-500">
+                  <p className="mt-4 text-xs text-muted">
                     Courier rates: Dhaka ৳{report.courierRates.insideDhaka}, outside ৳{report.courierRates.outsideDhaka},
                     COD {report.courierRates.codPercent}%.{" "}
-                    <Link to="/admin/settings" className="font-bold text-indigo-600">
+                    <Link to="/admin/settings" className="font-bold text-brand">
                       Change
                     </Link>
                   </p>
 
                   {Object.keys(report.expensesByCategory).length > 0 && (
-                    <div className="mt-5 border-t border-slate-100 pt-4 text-xs">
-                      <p className="font-bold uppercase text-slate-500">Expenses by category</p>
+                    <div className="mt-5 border-t border-line pt-4 text-xs">
+                      <p className="font-bold uppercase text-muted">Expenses by category</p>
                       {Object.entries(report.expensesByCategory).map(([key, value]) => (
-                        <p key={key} className="mt-1.5 flex justify-between text-slate-600">
+                        <p key={key} className="mt-1.5 flex justify-between text-secondary">
                           <span>{categoryLabel[key] || key}</span>
                           <span>{formatMoney(value)}</span>
                         </p>
@@ -245,7 +245,7 @@ export default function Reports() {
                   )}
 
                   {report.notCounted.length > 0 && (
-                    <div className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                    <div className="mt-5 border-t border-line pt-4 text-xs text-muted">
                       <p className="font-bold uppercase">Not counted in profit</p>
                       {report.notCounted.map((row) => (
                         <p key={row.status} className="mt-1.5 flex justify-between capitalize">
@@ -259,7 +259,7 @@ export default function Reports() {
                   )}
 
                   {productId && (
-                    <p className="mt-5 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+                    <p className="mt-5 rounded-xl bg-background p-3 text-xs text-muted">
                       Product view: only this product's sales and its own ad cost are included. General expenses are
                       not split between products.
                     </p>
@@ -267,13 +267,13 @@ export default function Reports() {
                 </section>
 
                 {/* DAILY CHART */}
-                <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
+                <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm lg:col-span-2">
                   <h2 className="text-lg font-extrabold">Daily net profit</h2>
-                  <p className="mt-1 text-xs text-slate-500">Green = profit, red = loss. Hover a bar for the amount.</p>
+                  <p className="mt-1 text-xs text-muted">Green = profit, red = loss. Hover a bar for the amount.</p>
                   <div className="mt-4">
                     <DailyChart daily={report.daily} />
                   </div>
-                  <div className="mt-1 flex justify-between text-[11px] text-slate-400">
+                  <div className="mt-1 flex justify-between text-[11px] text-muted">
                     <span>{shortDay(report.from)}</span>
                     <span>{shortDay(report.to)}</span>
                   </div>
@@ -282,11 +282,11 @@ export default function Reports() {
 
               {/* PER PRODUCT */}
               {!productId && report.products.length > 0 && (
-                <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                  <h2 className="border-b border-slate-200 p-6 text-lg font-extrabold">By product</h2>
+                <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+                  <h2 className="border-b border-line p-6 text-lg font-extrabold">By product</h2>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[800px] text-left text-sm">
-                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                      <thead className="bg-background text-xs uppercase text-muted">
                         <tr>
                           <th className="p-4">Product</th>
                           <th className="p-4 text-right">Units</th>
@@ -298,12 +298,12 @@ export default function Reports() {
                           <th className="p-4 text-right">Profit</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-line">
                         {report.products.map((p) => (
                           <tr key={p.productId || p.name}>
                             <td className="p-4 font-semibold">
                               {p.productId ? (
-                                <button type="button" onClick={() => setProductId(p.productId)} className="text-left hover:text-indigo-600">
+                                <button type="button" onClick={() => setProductId(p.productId)} className="text-left hover:text-brand">
                                   {p.name}
                                 </button>
                               ) : (
@@ -322,21 +322,21 @@ export default function Reports() {
                       </tbody>
                     </table>
                   </div>
-                  <p className="border-t border-slate-100 p-4 text-xs text-slate-500">
+                  <p className="border-t border-line p-4 text-xs text-muted">
                     Product profit = revenue − product cost − courier &amp; return cost − that product's own ad cost.
                   </p>
                 </section>
               )}
 
               {/* DAILY TABLE */}
-              <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <h2 className="border-b border-slate-200 p-6 text-lg font-extrabold">Day by day</h2>
+              <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+                <h2 className="border-b border-line p-6 text-lg font-extrabold">Day by day</h2>
                 {activeDays.length === 0 ? (
-                  <p className="p-6 text-sm text-slate-500">No sales or expenses in this period.</p>
+                  <p className="p-6 text-sm text-muted">No sales or expenses in this period.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[800px] text-left text-sm">
-                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                      <thead className="bg-background text-xs uppercase text-muted">
                         <tr>
                           <th className="p-4">Date</th>
                           <th className="p-4 text-right">Orders</th>
@@ -349,7 +349,7 @@ export default function Reports() {
                           <th className="p-4 text-right">Net profit</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-line">
                         {[...activeDays].reverse().map((d) => (
                           <tr key={d.day}>
                             <td className="p-4 font-semibold">{shortDay(d.day)}</td>

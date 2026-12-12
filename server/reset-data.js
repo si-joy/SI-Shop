@@ -31,9 +31,9 @@ if (!process.env.DATABASE_URL) {
 const TABLES = [
   "order_status_history",
   "order_items",
-  "lumiso_customer_orders",
+  "si_shop_customer_orders",
   "orders",
-  "lumiso_customers",
+  "si_shop_customers",
   "customer_profiles",
   "purchase_items",
   "purchases",

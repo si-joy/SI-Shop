@@ -1,154 +1,83 @@
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 
-const escapeHtml = (text) =>
-  String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
-// Support older plain-text descriptions
-export const descriptionToHtml = (value = "") => {
-  const content = String(value || "");
-
-  if (
-    /^\s*<(p|h[1-6]|ul|ol|div|blockquote|img|pre)\b/i.test(
-      content
-    )
-  ) {
-    return content;
-  }
-
-  return content
-    .split(/\r?\n/)
-    .map((line) =>
-      line.trim()
-        ? `<p>${escapeHtml(line)}</p>`
-        : "<p><br></p>"
-    )
-    .join("");
-};
-
-function compressImage(file) {
-  return new Promise((resolve, reject) => {
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(
-        file.type
-      )
-    ) {
-      reject(new Error("Use JPG, PNG or WebP images."));
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      reject(new Error("Image must be under 10 MB."));
-      return;
-    }
-
-    const image = new window.Image();
-    const url = URL.createObjectURL(file);
-
-    image.onload = () => {
-      try {
-        const ratio = Math.min(
-          1,
-          700 / Math.max(image.width, image.height)
-        );
-
-        const canvas = document.createElement("canvas");
-
-        canvas.width = Math.max(
-          1,
-          Math.round(image.width * ratio)
-        );
-        canvas.height = Math.max(
-          1,
-          Math.round(image.height * ratio)
-        );
-
-        const ctx = canvas.getContext("2d");
-
-        if (!ctx) {
-          throw new Error("Image processing failed.");
-        }
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(
-          0,
-          0,
-          canvas.width,
-          canvas.height
-        );
-
-        ctx.drawImage(
-          image,
-          0,
-          0,
-          canvas.width,
-          canvas.height
-        );
-
-        let result = "";
-
-        for (
-          let quality = 0.7;
-          quality >= 0.3;
-          quality -= 0.1
-        ) {
-          result = canvas.toDataURL(
-            "image/jpeg",
-            quality
-          );
-
-          if (result.length <= 180000) break;
-        }
-
-        if (result.length > 240000) {
-          throw new Error(
-            "Image is too large after compression."
-          );
-        }
-
-        resolve(result);
-      } catch (error) {
-        reject(error);
-      } finally {
-        URL.revokeObjectURL(url);
-      }
-    };
-
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("Unable to open image."));
-    };
-
-    image.src = url;
-  });
-}
+import { descriptionToHtml } from "../lib/descriptionToHtml";
 
 export default function RichTextEditor({
   value,
   onChange,
+  onUploadImage,
+  onUploadingChange,
+  disabled = false,
 }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
+  const [progress, setProgress] = useState(0);
+  const lock = useRef(false);
+  const editorRef = useRef(null);
+  const latest = useRef({});
+  latest.current = { onUploadImage, onUploadingChange, disabled };
+  const uploadImages = async (files, targetEditor, position) => {
+    if (lock.current || latest.current.disabled || !files.length) return;
+    lock.current = true;
+    latest.current.onUploadingChange?.(true);
+    setUploading(true);
+    setProgress(0);
+    setError("");
+    try {
+      if (position != null) targetEditor.commands.setTextSelection(position);
+      targetEditor.setEditable(false);
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const src = await latest.current.onUploadImage(file, percent =>
+          setProgress(Math.round((i + percent / 100) / files.length * 100)));
+        if (!/^https:\/\//i.test(src)) throw new Error("Invalid image URL.");
+        if (targetEditor.isDestroyed) return;
+        if (!targetEditor.chain().setImage({ src, alt: file.name }).run()) {
+          throw new Error("Could not insert uploaded image.");
+        }
+      }
+    } catch (err) {
+      setError(err.message || "Image upload failed.");
+    } finally {
+      if (!targetEditor.isDestroyed) targetEditor.setEditable(true);
+      lock.current = false;
+      setUploading(false);
+      latest.current.onUploadingChange?.(false);
+    }
+  };
   const editor = useEditor({
     extensions: [
       StarterKit,
       Image.configure({
         inline: false,
-        allowBase64: true,
+        allowBase64: /<img\b[^>]*\bsrc=["']data:image\//i.test(value || ""),
       }),
     ],
 
     content: descriptionToHtml(value),
 
     editorProps: {
+      handlePaste: (_view, event) => {
+        const files = Array.from(event.clipboardData?.files || []).filter(file => file.type.startsWith("image/"));
+        if (!files.length) return false;
+        event.preventDefault();
+        if (editorRef.current) void uploadImages(files, editorRef.current);
+        return true;
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        if (moved) return false;
+        const files = Array.from(event.dataTransfer?.files || []).filter(file => file.type.startsWith("image/"));
+        if (!files.length) return false;
+        event.preventDefault();
+        const position = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+        if (editorRef.current) void uploadImages(files, editorRef.current, position);
+        return true;
+      },
       attributes: {
         class: "si-shop-rich-editor",
       },
@@ -159,18 +88,21 @@ export default function RichTextEditor({
     },
   });
 
+  editorRef.current = editor;
   if (!editor) return null;
 
   const toolbarButton = (label, action, active = false) => (
     <button
       type="button"
       key={label}
+      aria-pressed={active}
       onMouseDown={(event) => event.preventDefault()}
       onClick={action}
+      disabled={uploading || disabled}
       className={`min-w-10 rounded-lg border px-3 py-2 text-xs font-bold transition ${
         active
-          ? "border-indigo-600 bg-indigo-600 text-white"
-          : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+          ? "border-indigo-600 bg-action text-white"
+          : "border-line bg-surface text-secondary hover:border-indigo-300 hover:bg-indigo-50"
       }`}
     >
       {label}
@@ -178,36 +110,16 @@ export default function RichTextEditor({
   );
 
   const handleImage = async (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setUploading(true);
-    setError("");
-
-    try {
-      const src = await compressImage(file);
-
-      editor
-        .chain()
-        .focus()
-        .setImage({
-          src,
-          alt: file.name,
-        })
-        .run();
-    } catch (err) {
-      setError(err.message || "Image upload failed.");
-    } finally {
-      setUploading(false);
-      event.target.value = "";
-    }
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    await uploadImages(files, editor);
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-xl border border-line bg-surface">
 
       {/* TOOLBAR */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 p-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-background p-3">
 
         {toolbarButton(
           "B",
@@ -287,21 +199,22 @@ export default function RichTextEditor({
 
         {/* INSERT IMAGE */}
         <label
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 ${
+          className={`inline-flex cursor-pointer items-center gap-2 rounded-lg bg-action px-4 py-2 text-xs font-bold text-white hover:bg-action-hover ${
             uploading
               ? "pointer-events-none opacity-50"
               : ""
           }`}
         >
           <span>
-            {uploading ? "Uploading..." : "+ Image"}
+            {uploading ? `Uploading ${progress}%...` : "+ Image"}
           </span>
 
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            multiple
             onChange={handleImage}
-            disabled={uploading}
+            disabled={uploading || disabled}
             className="sr-only"
           />
         </label>
@@ -309,7 +222,7 @@ export default function RichTextEditor({
       </div>
 
       {/* EDITABLE CONTENT */}
-      <div className="min-h-[300px] bg-white px-5 py-5">
+      <div className="min-h-[300px] bg-surface px-5 py-5">
         <EditorContent editor={editor} />
       </div>
 
@@ -324,7 +237,7 @@ export default function RichTextEditor({
       )}
 
       {/* FOOTER */}
-      <div className="border-t border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+      <div className="border-t border-slate-100 bg-background px-4 py-3 text-xs text-muted">
         Select text to format it. Place your cursor where
         you want to insert an image.
       </div>

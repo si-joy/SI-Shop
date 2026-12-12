@@ -29,7 +29,7 @@ export function registerBackupRoutes(app, pool, requireAdmin) {
         .slice(0, 15);
 
       res.setHeader("Content-Type", "application/json; charset=utf-8");
-      res.setHeader("Content-Disposition", `attachment; filename="lumiso-backup-${stamp}.json"`);
+      res.setHeader("Content-Disposition", `attachment; filename="si-shop-backup-${stamp}.json"`);
       res.setHeader("Cache-Control", "no-store");
 
       res.write(`{"createdAt":${JSON.stringify(new Date().toISOString())},"tables":{`);

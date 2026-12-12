@@ -20,8 +20,8 @@ export default function WhatsAppButton() {
       rel="noreferrer"
       aria-label="Message us on WhatsApp"
       title="Message us on WhatsApp"
-      className={`fixed bottom-4 right-4 z-40 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full shadow-[0_4px_16px_rgba(15,23,42,0.14)] ring-1 ring-slate-900/5 transition hover:scale-105 focus-visible:outline-offset-4 sm:bottom-6 sm:right-6 sm:h-16 sm:w-16 ${
-        logoMissing ? "bg-[#25D366] text-white" : "bg-white"
+      className={`fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full shadow-[0_4px_16px_rgba(15,23,42,0.14)] ring-1 ring-slate-900/5 transition hover:scale-105 focus-visible:outline-offset-4 sm:bottom-24 sm:right-6 sm:h-16 sm:w-16 ${
+        logoMissing ? "bg-[#25D366] text-white" : "bg-surface"
       }`}
     >
       {logoMissing ? (
@@ -30,7 +30,7 @@ export default function WhatsAppButton() {
         <img
           src={LOGO_SRC}
           alt=""
-          className="h-[66%] w-[66%] object-contain"
+          className="h-[66%] w-[66%] object-cover"
           onError={() => setLogoMissing(true)}
         />
       )}

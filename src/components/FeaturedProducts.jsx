@@ -26,15 +26,15 @@ export default function FeaturedProducts() {
   if (featuredProducts.length === 0) return null;
 
   return (
-    <section id="products" className="si-product-section px-4 py-12 sm:px-6 md:py-16">
-      <div className="mx-auto max-w-7xl">
+    <section id="products" className="si-product-section si-collection">
+      <div className="si-container">
         <SectionHeading
           title="Featured finds"
           subtitle="A closer look at our featured collection."
           linkTo="/shop"
         />
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div className="si-product-grid">
           {featuredProducts.map((product) => (
             <ProductCard
               key={product.id}

@@ -100,7 +100,7 @@ export function registerStoreOrderRoutes(
   // Pool is supplied through app.locals.
   if (!app.locals.dbPool) {
     throw new Error(
-      "Lumiso PostgreSQL pool is not registered."
+      "SI Shop PostgreSQL pool is not registered."
     );
   }
 

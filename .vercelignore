@@ -1,0 +1,9 @@
+.env*
+.vercel
+.workspace-archive
+node_modules
+dist
+backups
+tests
+docs
+release

@@ -114,13 +114,13 @@ export default function NewOrder() {
   return (
     <main className="px-3 py-3 sm:p-8 lg:p-10">
       <div className="mx-auto max-w-4xl">
-        <Link to="/admin/orders" className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600">
+        <Link to="/admin/orders" className="inline-flex items-center gap-2 text-sm font-semibold text-brand">
           <ArrowLeft size={17} />
           Back to Orders
         </Link>
 
         <h1 className="mt-4 text-3xl font-extrabold">New Order</h1>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-muted">
           For orders from Facebook / Instagram messages or phone calls.
         </p>
 
@@ -128,11 +128,11 @@ export default function NewOrder() {
 
         <form onSubmit={save} className="mt-6 space-y-6">
           {/* CUSTOMER */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
             <h2 className="text-lg font-extrabold">Customer</h2>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-semibold text-slate-700">
+              <label className="block text-sm font-semibold text-secondary">
                 Phone *
                 <input
                   type="tel"
@@ -147,14 +147,14 @@ export default function NewOrder() {
                   className={inputClass}
                 />
               </label>
-              <label className="block text-sm font-semibold text-slate-700">
+              <label className="block text-sm font-semibold text-secondary">
                 Name *
                 <input required value={form.customerName} onChange={set("customerName")} className={inputClass} />
               </label>
             </div>
 
             {previous && (
-              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-background p-3 text-xs text-secondary">
                 <CustomerBadge badge={previous.badge} />
                 <span>
                   Old customer: {previous.order_count} order(s), {previous.delivered_count} delivered,{" "}
@@ -184,12 +184,12 @@ export default function NewOrder() {
               />
             </div>
 
-            <label className="mt-4 block text-sm font-semibold text-slate-700">
+            <label className="mt-4 block text-sm font-semibold text-secondary">
               Full address *
               <textarea required rows={2} value={form.address} onChange={set("address")} className={inputClass} />
             </label>
 
-            <label className="mt-4 block text-sm font-semibold text-slate-700">
+            <label className="mt-4 block text-sm font-semibold text-secondary">
               Order came from
               <select value={form.source} onChange={set("source")} className={inputClass}>
                 {sourceOptions.map((option) => (
@@ -202,23 +202,24 @@ export default function NewOrder() {
           </section>
 
           {/* PRODUCTS */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
             <h2 className="text-lg font-extrabold">Products</h2>
 
             <div className="mt-4 space-y-2">
               {rows.map((row) => {
                 const product = productMap.get(row.product_id);
                 return (
-                  <div key={row.key} className="grid grid-cols-[1fr_80px_100px_36px] items-center gap-2 text-sm">
+                  <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 rounded-xl border border-line p-3 text-sm sm:grid-cols-[minmax(0,1fr)_4.5rem_6rem_auto] sm:border-0 sm:p-0">
                     <select
                       required
+                      aria-label="Product"
                       value={row.product_id}
                       onChange={(event) =>
                         setRows((current) =>
                           current.map((r) => (r.key === row.key ? { ...r, product_id: event.target.value } : r))
                         )
                       }
-                      className="rounded-xl border border-slate-200 p-2.5 outline-none focus:border-indigo-500"
+                      className="col-span-full min-w-0 rounded-xl border border-field bg-surface p-2.5 sm:col-span-1"
                     >
                       <option value="">Select product</option>
                       {products.map((p) => (
@@ -239,7 +240,7 @@ export default function NewOrder() {
                           current.map((r) => (r.key === row.key ? { ...r, quantity: event.target.value } : r))
                         )
                       }
-                      className="rounded-xl border border-slate-200 p-2.5 outline-none focus:border-indigo-500"
+                      className="rounded-xl border border-line p-2.5 outline-none focus:border-indigo-500"
                     />
                     <p className="text-right font-semibold">
                       {product ? formatMoney(Number(product.price) * Number(row.quantity || 0)) : "—"}
@@ -249,7 +250,7 @@ export default function NewOrder() {
                       aria-label="Remove product"
                       disabled={rows.length === 1}
                       onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
-                      className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
+                      className="rounded-lg p-2 text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-30"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -261,7 +262,7 @@ export default function NewOrder() {
             <button
               type="button"
               onClick={() => setRows((current) => [...current, newRow()])}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-brand"
             >
               <Plus size={14} />
               Add another product
@@ -269,9 +270,9 @@ export default function NewOrder() {
           </section>
 
           {/* TOTAL */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-semibold text-slate-700">
+              <label className="block text-sm font-semibold text-secondary">
                 Delivery charge (৳)
                 <input
                   type="number"
@@ -283,38 +284,38 @@ export default function NewOrder() {
                   className={inputClass}
                 />
               </label>
-              <label className="block text-sm font-semibold text-slate-700">
+              <label className="block text-sm font-semibold text-secondary">
                 Discount (৳)
                 <input type="number" min="0" step="1" value={form.discount} onChange={set("discount")} className={inputClass} />
               </label>
             </div>
 
-            <label className="mt-4 block text-sm font-semibold text-slate-700">
+            <label className="mt-4 block text-sm font-semibold text-secondary">
               Admin note
               <input value={form.adminNote} onChange={set("adminNote")} className={inputClass} />
             </label>
 
-            <div className="mt-5 space-y-1 rounded-xl bg-slate-50 p-4 text-sm">
+            <div className="mt-5 space-y-1 rounded-xl bg-background p-4 text-sm">
               <p className="flex justify-between">
-                <span className="text-slate-500">Products</span>
+                <span className="text-muted">Products</span>
                 {formatMoney(subtotal)}
               </p>
               <p className="flex justify-between">
-                <span className="text-slate-500">Delivery</span>
+                <span className="text-muted">Delivery</span>
                 {formatMoney(delivery)}
               </p>
               {Number(form.discount) > 0 && (
-                <p className="flex justify-between text-green-700">
+                <p className="flex justify-between text-success">
                   <span>Discount</span>−{formatMoney(form.discount)}
                 </p>
               )}
-              <p className="flex justify-between border-t border-slate-200 pt-2 text-base font-extrabold">
+              <p className="flex justify-between border-t border-line pt-2 text-base font-extrabold">
                 <span>Total (COD)</span>
-                <span className="text-indigo-600">{formatMoney(total)}</span>
+                <span className="text-brand">{formatMoney(total)}</span>
               </p>
             </div>
 
-            <label className="mt-5 flex items-start gap-2 text-sm font-semibold text-slate-700">
+            <label className="mt-5 flex items-start gap-2 text-sm font-semibold text-secondary">
               <input type="checkbox" checked={form.confirmNow} onChange={set("confirmNow")} className="mt-1" />
               <span>
                 Confirm now (customer already confirmed in the message — stock is deducted now)

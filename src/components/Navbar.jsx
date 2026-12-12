@@ -6,6 +6,7 @@ import {
   Menu,
   X,
   ArrowRight,
+  ImageIcon,
   UserRound,
 } from "lucide-react";
 import {
@@ -14,6 +15,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { formatMoney, useAdminData } from "../context/AdminDataContext";
+import { imageSrcSet, optimizeImage } from "../lib/image";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import { trackMeta } from "../lib/metaPixel";
@@ -25,7 +28,13 @@ export default function Navbar() {
 
   const { cartCount, setIsCartOpen } = useCart();
 
+  const { products } = useAdminData();
+  const query = searchQuery.trim().toLowerCase();
+  const suggestions = query ? products.filter(product => product.isActive && product.name.toLowerCase().includes(query)).slice(0, 5) : [];
+
   const searchInputRef = useRef(null);
+  const searchButtonRef = useRef(null);
+  const menuButtonRef = useRef(null);
   const navigate = useNavigate();
 
   const links = [
@@ -59,8 +68,8 @@ export default function Navbar() {
     const isSectionLink = link.href.includes("#");
 
     const className = mobile
-      ? "rounded-xl px-3 py-3 text-base font-medium text-slate-700 transition hover:bg-mist hover:text-night"
-      : "text-[15px] font-medium text-slate-600 transition hover:text-night";
+      ? "rounded-xl px-3 py-3 text-base font-medium text-secondary transition hover:bg-mist hover:text-foreground"
+      : "rounded-lg px-3 py-2 text-sm font-medium text-secondary transition hover:bg-hover hover:text-brand";
 
     if (isSectionLink) {
       return (
@@ -83,7 +92,7 @@ export default function Navbar() {
         onClick={() => setMenuOpen(false)}
         className={({ isActive }) =>
           `${className} ${
-            isActive ? "si-nav-active font-semibold text-glow" : ""
+            isActive ? "si-nav-active font-semibold text-brand" : ""
           }`
         }
       >
@@ -93,8 +102,19 @@ export default function Navbar() {
   };
 
   return (
-    <header className="si-header sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:h-[72px] sm:px-6">
+    <header
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        if (searchOpen) {
+          setSearchOpen(false);
+          searchButtonRef.current?.focus();
+        } else if (menuOpen) {
+          setMenuOpen(false);
+          menuButtonRef.current?.focus();
+        }
+      }}
+      className="si-header sticky top-0 z-50 border-b border-line/80 bg-surface/95 backdrop-blur">
+      <div className="relative si-container flex h-16 items-center justify-between gap-2 px-3 sm:h-[72px] sm:px-6">
 
         {/* LOGO */}
         <Link
@@ -106,36 +126,37 @@ export default function Navbar() {
         </Link>
 
         {/* DESKTOP NAVIGATION */}
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 lg:flex">
+        <nav aria-label="Store navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex">
           {links.map((link) => renderNavLink(link))}
         </nav>
 
         {/* ACTIONS */}
-        <div className="ml-auto flex items-center gap-2 sm:gap-4">
+        <div className="si-header-actions ml-auto flex items-center gap-1 sm:gap-3">
 
           {/* SEARCH BUTTON */}
           <button
             type="button"
-            onClick={() => setSearchOpen((prev) => !prev)}
+            ref={searchButtonRef}
+            onClick={() => {
+              setSearchOpen((open) => !open);
+              setMenuOpen(false);
+            }}
+            aria-controls={searchOpen ? "store-search" : undefined}
             aria-label={
               searchOpen ? "Close search" : "Search products"
             }
             aria-expanded={searchOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-mist text-slate-600 transition hover:border-slate-300 hover:bg-white sm:h-11 sm:w-48 sm:justify-between sm:px-4 lg:w-52"
+            className="flex size-10 cursor-pointer items-center justify-center rounded-full text-secondary transition hover:bg-hover sm:size-11"
           >
-            <span className="hidden truncate text-xs font-medium text-slate-500 sm:block sm:text-sm">
-              Search products...
-            </span>
-
             {searchOpen ? (
               <X
                 size={19}
-                className="shrink-0 text-slate-700"
+                className="shrink-0 text-secondary"
               />
             ) : (
               <Search
                 size={19}
-                className="shrink-0 text-slate-700"
+                className="shrink-0 text-secondary"
               />
             )}
           </button>
@@ -146,7 +167,7 @@ export default function Navbar() {
             to="/account"
             aria-label="My account and orders"
             title="My orders"
-            className="text-ink transition hover:text-night-soft"
+            className="si-icon-action"
           >
             <UserRound size={23} />
           </Link>
@@ -157,12 +178,12 @@ export default function Navbar() {
             id="navbar-cart"
             onClick={() => setIsCartOpen(true)}
             aria-label={`Shopping cart, ${cartCount} items`}
-            className="relative text-ink transition hover:text-night-soft"
+            className="si-icon-action relative"
           >
             <ShoppingCart size={23} />
 
             {cartCount > 0 && (
-              <span className="si-shop-price absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-glow px-1 text-[10px] font-bold text-white">
+              <span className="si-shop-price absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-glow px-1 text-[10px] font-bold text-white">
                 {cartCount}
               </span>
             )}
@@ -171,10 +192,15 @@ export default function Navbar() {
           {/* MOBILE MENU BUTTON */}
           <button
             type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            ref={menuButtonRef}
+            onClick={() => {
+              setMenuOpen((open) => !open);
+              setSearchOpen(false);
+            }}
+            aria-controls={menuOpen ? "store-navigation-mobile" : undefined}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            className="text-slate-800 lg:hidden"
+            className="si-icon-action si-mobile-menu lg:hidden"
           >
             {menuOpen ? (
               <X size={24} />
@@ -188,15 +214,15 @@ export default function Navbar() {
 
       {/* SEARCH PANEL */}
       {searchOpen && (
-        <div className="absolute inset-x-0 top-full z-40 border-t border-slate-100 bg-white px-3 py-3 shadow-lg sm:px-4 sm:py-4">
+        <div id="store-search" className="absolute inset-x-0 top-full z-40 border-t border-line bg-surface px-3 py-3 shadow-lg sm:px-4 sm:py-4">
           <form
             onSubmit={handleSearch}
             role="search"
-            className="mx-auto flex max-w-2xl items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-1 pl-3 pr-1 sm:gap-3 sm:rounded-2xl sm:px-4 sm:py-2"
+            className="mx-auto flex max-w-2xl items-center gap-2 rounded-xl border border-line bg-background py-1 pl-3 pr-1 sm:gap-3 sm:rounded-2xl sm:px-4 sm:py-2"
           >
             <Search
               size={18}
-              className="shrink-0 text-slate-400"
+              className="shrink-0 text-muted"
             />
 
             <input
@@ -208,7 +234,7 @@ export default function Navbar() {
               }
               placeholder="Lamps, night lights, gadgets..."
               aria-label="Search products"
-              className="min-w-0 flex-1 bg-transparent py-2 text-base text-slate-900 outline-none placeholder:text-slate-400 sm:text-sm"
+              className="min-w-0 flex-1 bg-transparent py-2 text-base text-foreground outline-none placeholder:text-muted sm:text-sm"
             />
 
             <button
@@ -219,6 +245,27 @@ export default function Navbar() {
               <ArrowRight size={15} />
             </button>
           </form>
+          {suggestions.length > 0 && (
+            <ul aria-label="Matching products" className="mx-auto mt-2 max-h-[50dvh] max-w-2xl overflow-y-auto rounded-xl border border-line bg-background p-1">
+              {suggestions.map(product => (
+                <li key={product.id}>
+                  <Link to={"/product/" + product.slug} onClick={() => setSearchOpen(false)} className="flex items-center gap-3 rounded-lg p-2 text-foreground hover:bg-hover focus-visible:bg-hover">
+                    <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-surface">
+                      {product.image ? (
+                        <img src={optimizeImage(product.image, 64)} srcSet={imageSrcSet(product.image, 64)} alt="" className="size-full object-cover" />
+                      ) : (
+                        <ImageIcon size={18} aria-hidden="true" className="text-muted" />
+                      )}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 text-sm font-semibold">{product.name}</span>
+                      <span className="mt-0.5 block text-sm font-bold text-foreground">{formatMoney(product.price)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
@@ -232,7 +279,7 @@ export default function Navbar() {
             onClick={() => setMenuOpen(false)}
             className="absolute inset-x-0 top-full h-screen cursor-default bg-slate-900/20 lg:hidden"
           />
-          <nav className="absolute inset-x-0 top-full flex flex-col gap-1 border-t border-slate-100 bg-white px-4 py-4 shadow-lg lg:hidden">
+          <nav id="store-navigation-mobile" aria-label="Mobile navigation" className="absolute inset-x-0 top-full flex flex-col gap-1 border-t border-line bg-surface px-4 py-4 shadow-lg lg:hidden">
             {links.map((link) => renderNavLink(link, true))}
           </nav>
         </>

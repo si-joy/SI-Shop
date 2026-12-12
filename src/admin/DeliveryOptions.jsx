@@ -53,7 +53,7 @@ export function ChooseSelfDelivery({ order, disabled, onChanged }) {
         type="button"
         disabled={disabled}
         onClick={() => setOpen(true)}
-        className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-indigo-600 disabled:opacity-50"
+        className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-secondary hover:text-brand disabled:opacity-50"
       >
         <Bike size={17} />
         Customer is nearby? Deliver it myself instead
@@ -61,11 +61,11 @@ export function ChooseSelfDelivery({ order, disabled, onChanged }) {
 
       {open && (
         <Modal title="Deliver this order yourself?" onClose={() => !busy && setOpen(false)}>
-          <p className="text-sm leading-6 text-slate-600">
+          <p className="text-sm leading-6 text-secondary">
             The order won't go to Steadfast. You mark it “Out for delivery” and
             “Delivered” yourself; stock, payment and profit update the same way.
           </p>
-          <label className="mt-4 block text-sm font-semibold text-slate-700">
+          <label className="mt-4 block text-sm font-semibold text-secondary">
             Your delivery cost (৳)
             <input
               type="number"
@@ -77,11 +77,11 @@ export function ChooseSelfDelivery({ order, disabled, onChanged }) {
               placeholder="0"
               className={inputClass}
             />
-            <span className="mt-1 block text-xs font-normal text-slate-500">
+            <span className="mt-1 block text-xs font-normal text-muted">
               Rider, fuel or rickshaw fare. Leave empty if it cost nothing. Used only for profit.
             </span>
           </label>
-          {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
+          {error && <p role="alert" className="mt-3 text-sm font-semibold text-danger">{error}</p>}
           <div className="mt-5 flex gap-2">
             <button type="button" disabled={busy} onClick={() => setOpen(false)} className={`${secondaryButton} flex-1`}>
               Cancel
@@ -147,14 +147,14 @@ export function SelfDeliveryCard({ order, disabled, onChanged }) {
   ];
 
   return (
-    <section className="mt-6 rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-6">
+    <section className="mt-6 rounded-2xl border border-emerald-200 bg-surface p-4 shadow-sm sm:p-6">
       <div className="flex items-center gap-3">
-        <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
+        <div className="rounded-xl bg-success-soft p-3 text-success">
           <Bike size={22} />
         </div>
         <div>
-          <h2 className="text-lg font-extrabold text-slate-900">Self delivery</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <h2 className="text-lg font-extrabold text-foreground">Self delivery</h2>
+          <p className="mt-0.5 text-xs text-muted">
             Delivered by you, not Steadfast · your cost{" "}
             {formatMoney(order.courierCost === "" ? 0 : Number(order.courierCost))}
           </p>
@@ -162,7 +162,7 @@ export function SelfDeliveryCard({ order, disabled, onChanged }) {
       </div>
 
       {status === "returned" ? (
-        <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800">
+        <p className="mt-4 rounded-xl bg-warning-soft p-3 text-sm font-semibold text-warning">
           The customer did not take it. Stock is back.
         </p>
       ) : status === "cancelled" ? null : (
@@ -171,7 +171,7 @@ export function SelfDeliveryCard({ order, disabled, onChanged }) {
             <li
               key={step.key}
               className={`rounded-xl px-2 py-2 text-center text-xs font-bold ${
-                step.done ? "bg-emerald-50 text-emerald-700" : "bg-slate-50 text-slate-400"
+                step.done ? "bg-success-soft text-success" : "bg-background text-muted"
               }`}
             >
               {step.done && <CheckCircle2 size={14} className="mx-auto mb-0.5" />}
@@ -182,7 +182,7 @@ export function SelfDeliveryCard({ order, disabled, onChanged }) {
       )}
 
       {status === "pending" && (
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-4 text-sm text-secondary">
           Confirm the order first (Order status → Confirmed). This takes the stock out.
         </p>
       )}
@@ -193,7 +193,7 @@ export function SelfDeliveryCard({ order, disabled, onChanged }) {
             type="button"
             disabled={disabled || Boolean(busy)}
             onClick={() => run("out", "Marked out for delivery.")}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2.5 text-sm font-bold text-success hover:bg-success-soft disabled:opacity-50"
           >
             {busy === "out" ? <Loader2 size={16} className="animate-spin" /> : <Truck size={16} />}
             Out for delivery
@@ -215,7 +215,7 @@ export function SelfDeliveryCard({ order, disabled, onChanged }) {
             type="button"
             disabled={disabled || Boolean(busy)}
             onClick={() => run("failed", "Marked as not taken. Stock is back.")}
-            className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-danger hover:bg-danger-soft disabled:opacity-50"
           >
             {busy === "failed" ? <Loader2 size={16} className="animate-spin" /> : <PackageX size={16} />}
             Customer didn't take it
@@ -228,13 +228,13 @@ export function SelfDeliveryCard({ order, disabled, onChanged }) {
           type="button"
           disabled={disabled || Boolean(busy)}
           onClick={backToCourier}
-          className="mt-3 text-xs font-bold text-indigo-600 hover:underline disabled:opacity-50"
+          className="mt-3 text-xs font-bold text-brand hover:underline disabled:opacity-50"
         >
           Send with Steadfast instead
         </button>
       )}
 
-      {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm font-semibold text-danger">{error}</p>}
     </section>
   );
 }
@@ -309,12 +309,12 @@ export function RedirectParcel({ order, courierRates, disabled }) {
         type="button"
         disabled={disabled}
         onClick={() => setOpen(true)}
-        className="mt-4 flex w-full items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left hover:bg-amber-100 disabled:opacity-50"
+        className="mt-4 flex w-full items-start gap-3 rounded-xl border border-amber-200 bg-warning-soft p-3 text-left hover:bg-amber-100 disabled:opacity-50"
       >
-        <Forward size={18} className="mt-0.5 shrink-0 text-amber-700" />
+        <Forward size={18} className="mt-0.5 shrink-0 text-warning" />
         <span>
-          <span className="block text-sm font-bold text-amber-900">Customer refused? Send this parcel to another customer</span>
-          <span className="mt-0.5 block text-xs text-amber-800">
+          <span className="block text-sm font-bold text-warning">Customer refused? Send this parcel to another customer</span>
+          <span className="mt-0.5 block text-xs text-warning">
             Before it returns, Steadfast delivers it to a new address for half the charge.
           </span>
         </span>
@@ -323,7 +323,7 @@ export function RedirectParcel({ order, courierRates, disabled }) {
       {open && (
         <Modal title="Send parcel to another customer" onClose={() => !busy && setOpen(false)}>
           <form onSubmit={save} className="space-y-4 text-sm">
-            <div className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+            <div className="rounded-xl bg-warning-soft p-3 text-xs leading-5 text-warning">
               <p className="font-bold">What happens</p>
               <p>
                 This order (#{order.id.slice(0, 8).toUpperCase()}, {order.customerName}) becomes <b>Returned</b>.
@@ -336,20 +336,20 @@ export function RedirectParcel({ order, courierRates, disabled }) {
               </p>
             </div>
 
-            <label className="block font-semibold text-slate-700">
+            <label className="block font-semibold text-secondary">
               New customer's phone *
               <input required type="tel" inputMode="numeric" pattern="01[3-9][0-9]{8}" value={form.phone} onChange={set("phone")} placeholder="01XXXXXXXXX" className={inputClass} />
             </label>
 
             {candidates.length > 0 && (
-              <fieldset className="rounded-xl border border-indigo-200 bg-indigo-50 p-3">
+              <fieldset className="rounded-xl border border-indigo-200 bg-hover p-3">
                 <legend className="px-1 text-xs font-bold text-indigo-900">This customer already ordered</legend>
                 <div className="space-y-2">
                   {candidates.map((item) => (
                     <label
                       key={item.id}
-                      className={`flex cursor-pointer items-start gap-2.5 rounded-lg border bg-white p-2.5 ${
-                        targetId === item.id ? "border-indigo-600 ring-1 ring-indigo-600" : "border-slate-200"
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-lg border bg-surface p-2.5 ${
+                        targetId === item.id ? "border-indigo-600 ring-1 ring-indigo-600" : "border-line"
                       }`}
                     >
                       <input
@@ -359,8 +359,8 @@ export function RedirectParcel({ order, courierRates, disabled }) {
                         onChange={() => setTargetId(item.id)}
                         className="mt-1 accent-indigo-600"
                       />
-                      <span className="min-w-0 text-xs text-slate-700">
-                        <b className="text-slate-900">
+                      <span className="min-w-0 text-xs text-secondary">
+                        <b className="text-foreground">
                           #{item.id.slice(0, 8).toUpperCase()} · {item.customer_name} · {formatMoney(item.total)}
                         </b>
                         <span className="block capitalize">{item.status} · {item.upazila}, {item.district}</span>
@@ -371,12 +371,12 @@ export function RedirectParcel({ order, courierRates, disabled }) {
                     </label>
                   ))}
                   <label
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-lg border bg-white p-2.5 text-xs ${
-                      !targetId ? "border-indigo-600 ring-1 ring-indigo-600" : "border-slate-200"
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-lg border bg-surface p-2.5 text-xs ${
+                      !targetId ? "border-indigo-600 ring-1 ring-indigo-600" : "border-line"
                     }`}
                   >
                     <input type="radio" name="target" checked={!targetId} onChange={() => setTargetId("")} className="accent-indigo-600" />
-                    <b className="text-slate-900">Make a new order instead</b>
+                    <b className="text-foreground">Make a new order instead</b>
                   </label>
                 </div>
                 {useExisting && (
@@ -389,7 +389,7 @@ export function RedirectParcel({ order, courierRates, disabled }) {
 
             {!useExisting && (
               <>
-                <label className="block font-semibold text-slate-700">
+                <label className="block font-semibold text-secondary">
                   New customer name *
                   <input required minLength={2} value={form.name} onChange={set("name")} className={inputClass} />
                 </label>
@@ -414,12 +414,12 @@ export function RedirectParcel({ order, courierRates, disabled }) {
                   />
                 </div>
 
-                <label className="block font-semibold text-slate-700">
+                <label className="block font-semibold text-secondary">
                   Full address *
                   <textarea required minLength={5} rows={2} value={form.address} onChange={set("address")} className={inputClass} />
                 </label>
 
-                <label className="block font-semibold text-slate-700">
+                <label className="block font-semibold text-secondary">
                   Amount to collect (COD) ৳
                   <input
                     type="number"
@@ -430,7 +430,7 @@ export function RedirectParcel({ order, courierRates, disabled }) {
                     placeholder={newDelivery !== null ? String(productTotal + newDelivery) : "Products + delivery"}
                     className={inputClass}
                   />
-                  <span className="mt-1 block text-xs font-normal text-slate-500">
+                  <span className="mt-1 block text-xs font-normal text-muted">
                     Products {formatMoney(productTotal)}
                     {newDelivery !== null ? ` + delivery ${formatMoney(newDelivery)}` : ""}. Lower it if you give a discount.
                   </span>
@@ -439,18 +439,18 @@ export function RedirectParcel({ order, courierRates, disabled }) {
             )}
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block font-semibold text-slate-700">
+              <label className="block font-semibold text-secondary">
                 Steadfast charge for the new delivery ৳
                 <input type="number" min="0" step="1" value={form.courier_cost} onChange={set("courier_cost")} placeholder={halfRate !== null ? `Half rate ${halfRate}` : "Half rate"} className={inputClass} />
               </label>
-              <label className="block font-semibold text-slate-700">
+              <label className="block font-semibold text-secondary">
                 Charge for the refused delivery ৳
                 <input type="number" min="0" step="1" value={form.failed_cost} onChange={set("failed_cost")} placeholder={firstRate !== null ? `Full rate ${firstRate}` : "Full rate"} className={inputClass} />
               </label>
             </div>
-            <p className="-mt-2 text-xs text-slate-500">Leave these empty to use the half and full rates from Settings. Used only for profit.</p>
+            <p className="-mt-2 text-xs text-muted">Leave these empty to use the half and full rates from Settings. Used only for profit.</p>
 
-            {error && <p role="alert" className="font-semibold text-red-600">{error}</p>}
+            {error && <p role="alert" className="font-semibold text-danger">{error}</p>}
 
             <button type="submit" disabled={busy} className={`${primaryButton} w-full`}>
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Forward size={16} />}

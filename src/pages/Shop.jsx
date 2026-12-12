@@ -1,6 +1,6 @@
 
 import { useMemo, useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import {
   Search,
@@ -15,7 +15,7 @@ import { inStockFirst } from "../lib/productOrder";
 
 export default function Shop() {
   const { addToCart } = useCart();
-  const { products } = useAdminData();
+  const { products, productsLoading, productsError, fetchProducts } = useAdminData();
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -89,40 +89,41 @@ export default function Shop() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-background">
 
       {/* SHOP HEADER */}
-      <section className="si-catalog-head px-4 py-10 sm:px-6 sm:py-14">
-        <div className="mx-auto max-w-7xl">
-          <span className="si-kicker"><span/> DISCOVER THE COLLECTION</span>
-          <h1 className="mt-3 text-3xl font-bold text-slate-900 sm:text-4xl">All products</h1>
-          <p className="mt-2 max-w-xl text-sm text-slate-500 sm:text-base">
+      <section className="si-catalog-head py-10 sm:py-14">
+        <div className="si-container">
+          <nav aria-label="Breadcrumb" className="text-sm text-secondary"><Link to="/" className="hover:underline">Home</Link><span aria-hidden="true"> / </span><span aria-current="page">Shop</span></nav>
+          <h1 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">All products</h1>
+          <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">
             Mood lamps, night lights and smart everyday gadgets — all in one place.
           </p>
         </div>
       </section>
 
       {/* SHOP CONTENT */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+      <section className="si-container px-4 py-10 sm:px-6 sm:py-14">
 
         {/* SEARCH & SORT BAR */}
-        <div className="si-catalog-controls flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="si-catalog-controls flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
 
           {/* SEARCH */}
           <div className="relative w-full sm:max-w-md">
             <Search
               size={19}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
             />
 
             <input
               type="search"
+              aria-label="Search products"
               value={search}
               onChange={(event) =>
                 handleSearchChange(event.target.value)
               }
               placeholder="Search products..."
-              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm text-slate-900 outline-none transition focus:bg-white"
+              className="h-12 w-full rounded-xl border border-line bg-background pl-12 pr-4 text-sm text-foreground outline-none transition focus:bg-hover"
             />
           </div>
 
@@ -130,19 +131,20 @@ export default function Shop() {
           <div className="flex items-center gap-3">
             <SlidersHorizontal
               size={19}
-              className="shrink-0 text-indigo-600"
+              className="shrink-0 text-brand"
             />
 
-            <span className="whitespace-nowrap text-sm font-semibold text-slate-600">
+            <label htmlFor="product-sort" className="whitespace-nowrap text-sm font-semibold text-secondary">
               Sort by
-            </span>
+            </label>
 
             <select
+              id="product-sort"
               value={sortBy}
               onChange={(event) =>
                 setSortBy(event.target.value)
               }
-              className="h-12 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-700 outline-none transition focus:border-indigo-500 sm:w-48"
+              className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-background px-4 text-sm font-semibold text-secondary outline-none transition focus:border-indigo-500 sm:w-48"
             >
               <option value="default">Newest first</option>
               <option value="price-low">
@@ -160,19 +162,32 @@ export default function Shop() {
         </div>
 
         {/* RESULTS COUNT */}
-        <div className="mb-6 mt-8 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-ink sm:text-xl">
+        <div className="mb-6 mt-8 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="min-w-0 wrap-anywhere text-lg font-semibold text-foreground sm:text-xl">
             {search.trim() ? `"${search.trim()}" results` : "All products"}
           </h2>
 
-          <span className="si-shop-price text-sm text-slate-500">
-            {filteredProducts.length} {filteredProducts.length === 1 ? "item" : "items"}
+          <span aria-live="polite" className="si-shop-price text-sm text-muted">
+            {productsLoading ? "Loading products?" : !productsError && filteredProducts.length + (filteredProducts.length === 1 ? " item" : " items")}
           </span>
         </div>
 
         {/* PRODUCTS GRID */}
-        {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+        {productsLoading && products.length === 0 ? (
+          <div aria-hidden="true" className="si-product-grid">
+            {[0, 1, 2, 3].map((slot) => (
+              <div key={slot} className="aspect-[3/4] animate-pulse rounded-xl bg-skeleton" />
+            ))}
+          </div>
+        ) : productsError && products.length === 0 ? (
+          <div className="rounded-xl border border-line bg-surface p-8 text-center">
+            <p role="alert" className="font-semibold text-danger">Products are temporarily unavailable.</p>
+            <button type="button" className="mt-4 rounded-lg bg-action px-4 py-2 text-inverse" onClick={() => fetchProducts().catch(() => {})}>
+              Try again
+            </button>
+          </div>
+        ) : filteredProducts.length > 0 ? (
+          <div className="si-product-grid">
             {filteredProducts.map((product) => (
               <ProductCard
                 key={product.id}
@@ -182,18 +197,18 @@ export default function Shop() {
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-20 text-center">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-line bg-surface px-6 py-20 text-center">
 
             <PackageSearch
               size={48}
               className="text-slate-300"
             />
 
-            <h3 className="mt-5 text-xl font-bold text-slate-900">
+            <h3 className="mt-5 text-xl font-bold text-foreground">
               No products found
             </h3>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-muted">
               {search.trim()
                 ? "Try a different search."
                 : "New products are coming soon."}

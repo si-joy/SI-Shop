@@ -330,11 +330,12 @@ useEffect(() => {
   };
 
   // DELETE PRODUCT FROM NEON
-  const deleteProduct = async (id) => {
+  const deleteProduct = async (id, { confirmed = false } = {}) => {
     await adminRequest(
       `/api/admin/products/${encodeURIComponent(id)}`,
       {
         method: "DELETE",
+        body: JSON.stringify({ confirmed }),
       }
     );
 

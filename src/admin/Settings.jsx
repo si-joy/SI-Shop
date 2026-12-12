@@ -69,14 +69,14 @@ function CardSettings() {
   };
 
   return (
-    <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-sm">
       <h2 className="flex items-center gap-2 text-lg font-extrabold">
         <Heart size={20} className="text-pink-600" />
         Thank you card
       </h2>
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="mt-2 text-sm text-secondary">
         Printed with each customer's name. Print from an order page or{" "}
-        <Link to="/admin/orders" className="font-bold text-indigo-600">
+        <Link to="/admin/orders" className="font-bold text-brand">
           Orders → Print Cards
         </Link>
         .
@@ -89,7 +89,7 @@ function CardSettings() {
       ) : (
         <form onSubmit={save} className="mt-6 space-y-4">
           {cardFields.map((field) => (
-            <label key={field.key} className="block text-sm font-semibold text-slate-700">
+            <label key={field.key} className="block text-sm font-semibold text-secondary">
               {field.label}
               <textarea
                 rows={field.rows}
@@ -143,20 +143,20 @@ export default function Settings() {
   return (
     <main className="px-3 py-3 sm:p-8 lg:p-10">
       <div className="mx-auto max-w-4xl">
-        <p className="text-sm font-semibold text-indigo-600">Store Management</p>
+        <p className="text-sm font-semibold text-brand">Store Management</p>
         <h1 className="mt-2 flex items-center gap-3 text-3xl font-extrabold">
-          <SettingsIcon className="text-indigo-600" />
+          <SettingsIcon className="text-brand" />
           Settings
         </h1>
 
         <Notice error={error} success={success} />
 
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="mt-8 rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <h2 className="flex items-center gap-2 text-lg font-extrabold">
-            <Truck size={20} className="text-indigo-600" />
+            <Truck size={20} className="text-brand" />
             Courier charges
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-secondary">
             Used to calculate delivery cost and return loss in the Profit &amp; Loss report. If the courier charged a
             different amount for one order, change it on that order's page.
           </p>
@@ -166,7 +166,7 @@ export default function Settings() {
           ) : (
             <form onSubmit={save} className="mt-6 grid gap-5 sm:grid-cols-2">
               {fields.map((field) => (
-                <label key={field.key} className="block text-sm font-semibold text-slate-700">
+                <label key={field.key} className="block text-sm font-semibold text-secondary">
                   {field.label}
                   <input
                     type="number"
@@ -177,7 +177,7 @@ export default function Settings() {
                     onChange={(event) => setForm((previous) => ({ ...previous, [field.key]: event.target.value }))}
                     className={inputClass}
                   />
-                  <span className="mt-1 block text-xs font-normal text-slate-500">{field.hint}</span>
+                  <span className="mt-1 block text-xs font-normal text-muted">{field.hint}</span>
                 </label>
               ))}
 
@@ -193,12 +193,12 @@ export default function Settings() {
         <CardSettings />
 
         {/* BACKUP */}
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <h2 className="flex items-center gap-2 text-lg font-extrabold">
-            <DatabaseBackup size={20} className="text-indigo-600" />
+            <DatabaseBackup size={20} className="text-brand" />
             Backup
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-secondary">
             A full copy of the database (orders, customers, products, expenses, loans) is saved on GitHub
             every night and kept for 30 days. Download a copy here any time, for example before a big change.
             Keep the file private: it has customer details.

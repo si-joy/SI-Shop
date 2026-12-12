@@ -158,7 +158,7 @@ export default function Products() {
     }
 
     const confirmed = window.confirm(
-      `Delete "${product.name}"?\n\nThis product will be permanently deleted from the database. This action cannot be undone.`
+      `Permanently delete "${product.name}" from the catalog?\n\nPast orders will keep the recorded product name, price and quantity. The product’s stock movement history will be removed. This action cannot be undone.`
     );
 
     if (!confirmed) return;
@@ -169,7 +169,7 @@ export default function Products() {
     setSuccess("");
 
     try {
-      await deleteProduct(product.id);
+      await deleteProduct(product.id, { confirmed: true });
 
       setSuccess(
         `"${product.name}" deleted successfully.`
@@ -211,7 +211,7 @@ export default function Products() {
         {/* HEADER */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-indigo-600">
+            <p className="text-sm font-semibold text-brand">
               Product Management
             </p>
 
@@ -219,7 +219,7 @@ export default function Products() {
               Products
             </h1>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-muted">
               Manage products, prices, stock and visibility.
             </p>
           </div>
@@ -231,7 +231,7 @@ export default function Products() {
               type="button"
               onClick={handleRefresh}
               disabled={productsLoading}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold text-secondary transition hover:bg-hover disabled:opacity-50"
             >
               <RefreshCw
                 size={18}
@@ -247,7 +247,7 @@ export default function Products() {
             {/* ADD PRODUCT */}
             <Link
               to="/admin/products/new"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-3 text-sm font-bold text-white hover:bg-action-hover"
             >
               <Plus size={19} />
               Add Product
@@ -260,7 +260,7 @@ export default function Products() {
         {(error || productsError) && (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700"
+            className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-danger-soft p-4 text-sm font-semibold text-danger"
           >
             <AlertCircle
               size={19}
@@ -277,20 +277,20 @@ export default function Products() {
         {success && !error && (
           <div
             role="status"
-            className="mt-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-700"
+            className="mt-6 rounded-xl border border-green-200 bg-success-soft p-4 text-sm font-semibold text-success"
           >
             {success}
           </div>
         )}
 
         {/* SEARCH AND FILTER */}
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mt-8 rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4">
 
-            <label className="flex w-full max-w-md items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <label className="flex w-full max-w-md items-center gap-3 rounded-xl border border-line bg-background px-4 py-3">
               <Search
                 size={18}
-                className="text-slate-400"
+                className="text-muted"
               />
 
               <input
@@ -304,9 +304,9 @@ export default function Products() {
               />
             </label>
 
-            <span className="text-sm text-slate-500">
+            <span className="text-sm text-muted">
               Showing{" "}
-              <strong className="text-slate-900">
+              <strong className="text-foreground">
                 {filteredProducts.length}
               </strong>{" "}
               of {products.length}
@@ -322,8 +322,8 @@ export default function Products() {
                 onClick={() => setFilter(item)}
                 className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
                   filter === item
-                    ? "bg-indigo-600 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-indigo-50"
+                    ? "bg-action text-white"
+                    : "bg-subtle text-secondary hover:bg-hover"
                 }`}
               >
                 {item}
@@ -333,16 +333,16 @@ export default function Products() {
         </div>
 
         {/* PRODUCTS TABLE */}
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
 
-          <div className="flex items-center justify-between border-b border-slate-200 p-6">
+          <div className="flex items-center justify-between border-b border-line p-6">
             <h2 className="text-lg font-extrabold">
               All Products
             </h2>
 
             <Package
               size={21}
-              className="text-indigo-600"
+              className="text-brand"
             />
           </div>
 
@@ -351,14 +351,14 @@ export default function Products() {
             <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center">
               <Loader2
                 size={32}
-                className="animate-spin text-indigo-600"
+                className="animate-spin text-brand"
               />
 
-              <h3 className="mt-5 text-lg font-bold text-slate-900">
+              <h3 className="mt-5 text-lg font-bold text-foreground">
                 Loading Products...
               </h3>
 
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-muted">
                 Fetching products from Neon Database.
               </p>
             </div>
@@ -366,7 +366,7 @@ export default function Products() {
 
             /* DATABASE ERROR */
             <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="rounded-2xl bg-red-50 p-4 text-red-600">
+              <div className="rounded-2xl bg-danger-soft p-4 text-danger">
                 <AlertCircle size={27} />
               </div>
 
@@ -377,7 +377,7 @@ export default function Products() {
               <button
                 type="button"
                 onClick={handleRefresh}
-                className="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700"
+                className="mt-5 rounded-xl bg-action px-5 py-3 text-sm font-bold text-white hover:bg-action-hover"
               >
                 Try Again
               </button>
@@ -386,7 +386,7 @@ export default function Products() {
 
             /* EMPTY STATE */
             <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="rounded-2xl bg-indigo-50 p-4 text-indigo-600">
+              <div className="rounded-2xl bg-hover p-4 text-brand">
                 <Inbox size={27} />
               </div>
 
@@ -396,7 +396,7 @@ export default function Products() {
                   : "No products added yet"}
               </h3>
 
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-muted">
                 {products.length
                   ? "Try another search or filter."
                   : "Click Add Product to create your first product."}
@@ -408,7 +408,7 @@ export default function Products() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[830px] text-left text-sm">
 
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-background text-xs uppercase text-muted">
                   <tr>
                     <th className="px-6 py-4">
                       Product
@@ -436,7 +436,7 @@ export default function Products() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {filteredProducts.map((product) => {
                     const isPending =
                       Boolean(
@@ -458,7 +458,7 @@ export default function Products() {
                                 className="h-14 w-14 rounded-xl object-cover"
                               />
                             ) : (
-                              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-100">
+                              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-subtle">
                                 <Package size={20} />
                               </div>
                             )}
@@ -468,7 +468,7 @@ export default function Products() {
                                 {product.name}
                               </p>
 
-                              <p className="mt-1 hidden text-xs text-slate-500 sm:block">
+                              <p className="mt-1 hidden text-xs text-muted sm:block">
                                 {product.slug}
                               </p>
                             </div>
@@ -483,7 +483,7 @@ export default function Products() {
 
                           {Number(product.regularPrice) >
                             Number(product.price) && (
-                            <p className="text-xs text-slate-400 line-through">
+                            <p className="text-xs text-muted line-through">
                               {formatMoney(
                                 product.regularPrice
                               )}
@@ -495,7 +495,7 @@ export default function Products() {
                         <td
                           className={`px-6 py-4 ${
                             Number(product.stock) <= 5
-                              ? "font-bold text-amber-600"
+                              ? "font-bold text-warning"
                               : ""
                           }`}
                         >
@@ -515,8 +515,8 @@ export default function Products() {
                             }
                             className={`rounded-full px-3 py-1 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                               product.isActive
-                                ? "bg-green-50 text-green-700"
-                                : "bg-slate-100 text-slate-500"
+                                ? "bg-success-soft text-success"
+                                : "bg-subtle text-muted"
                             }`}
                           >
                             {isPending
@@ -544,7 +544,7 @@ export default function Products() {
                             {isPending ? (
                               <Loader2
                                 size={21}
-                                className="animate-spin text-indigo-600"
+                                className="animate-spin text-brand"
                               />
                             ) : (
                               <Star
@@ -566,7 +566,7 @@ export default function Products() {
                             <Link
                               to={`/admin/products/${product.id}/edit`}
                               aria-label={`Edit ${product.name}`}
-                              className={`rounded-lg bg-indigo-50 p-2 text-indigo-600 hover:bg-indigo-100 ${
+                              className={`rounded-lg bg-hover p-2 text-brand hover:bg-selected ${
                                 isPending
                                   ? "pointer-events-none opacity-40"
                                   : ""
@@ -581,7 +581,7 @@ export default function Products() {
                               onClick={() =>
                                 handleDelete(product)
                               }
-                              className="rounded-lg bg-red-50 p-2 text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-lg bg-danger-soft p-2 text-danger transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
                               aria-label={`Delete ${product.name}`}
                             >
                               {isPending ? (

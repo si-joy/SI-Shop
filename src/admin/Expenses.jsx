@@ -111,14 +111,14 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
     <Modal title={expense ? "Edit expense" : isAd ? "Add ad cost" : "Add expense"} onClose={onClose}>
       <form onSubmit={save} className="space-y-4 text-sm">
         {!expense && (
-          <label className="flex items-center gap-2 font-semibold text-slate-700">
+          <label className="flex items-center gap-2 font-semibold text-secondary">
             <input type="checkbox" checked={multiDay} onChange={(event) => setMultiDay(event.target.checked)} />
             Several days at once (total is split equally per day)
           </label>
         )}
 
         <div className={`grid gap-4 ${multiDay && !expense ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             {multiDay && !expense ? "From" : "Date"}
             <input
               type="date"
@@ -130,7 +130,7 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
             />
           </label>
           {multiDay && !expense && (
-            <label className="block font-semibold text-slate-700">
+            <label className="block font-semibold text-secondary">
               To
               <input
                 type="date"
@@ -143,7 +143,7 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
               />
             </label>
           )}
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             {dayCount > 1 ? `Total amount (৳) for ${dayCount} days` : "Amount (৳)"}
             <input
               type="number"
@@ -157,7 +157,7 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
           </label>
         </div>
 
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Category
           <select value={form.category} onChange={set("category")} className={inputClass}>
             {expenseCategories.map((c) => (
@@ -170,7 +170,7 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
 
         {isAd && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block font-semibold text-slate-700">
+            <label className="block font-semibold text-secondary">
               Product (which product was advertised)
               <select value={form.product_id} onChange={set("product_id")} className={inputClass}>
                 <option value="">General / whole page</option>
@@ -181,7 +181,7 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
                 ))}
               </select>
             </label>
-            <label className="block font-semibold text-slate-700">
+            <label className="block font-semibold text-secondary">
               Platform
               <select value={form.platform} onChange={set("platform")} className={inputClass}>
                 {platforms.map((p) => (
@@ -193,7 +193,7 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
         )}
 
         {isAd && !expense && (
-          <div className="rounded-xl bg-indigo-50 p-3 text-xs text-indigo-800">
+          <div className="rounded-xl bg-hover p-3 text-xs text-indigo-800">
             {lastForProduct ? (
               <>
                 Last ad cost for <strong>{lastForProduct.product_name}</strong>:{" "}
@@ -215,12 +215,12 @@ function ExpenseForm({ expense, defaultCategory, products, lastAds, onClose, onS
           </div>
         )}
 
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Note
           <input value={form.note} maxLength={500} onChange={set("note")} className={inputClass} />
         </label>
 
-        {error && <p className="font-semibold text-red-600">{error}</p>}
+        {error && <p className="font-semibold text-danger">{error}</p>}
 
         <button type="submit" disabled={saving} className={`${primaryButton} w-full`}>
           {saving ? "Saving..." : "Save"}
@@ -311,20 +311,20 @@ export default function Expenses() {
         <Notice error={error} success={success} />
 
         {lastAds && (
-          <p className="mt-4 text-sm text-slate-600">
+          <p className="mt-4 text-sm text-secondary">
             Last ad cost entered:{" "}
-            <strong className={lastAds.lastDate && lastAds.lastDate < addDays(isoDay(), -1) ? "text-amber-700" : ""}>
+            <strong className={lastAds.lastDate && lastAds.lastDate < addDays(isoDay(), -1) ? "text-warning" : ""}>
               {lastAds.lastDate ? formatDate(lastAds.lastDate) : "never"}
             </strong>
           </p>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm">
           <DateRangePicker value={range} onChange={setRange} />
           <select
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none"
+            className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-semibold text-secondary outline-none"
           >
             <option value="all">All categories</option>
             {expenseCategories.map((c) => (
@@ -341,7 +341,7 @@ export default function Expenses() {
           <StatCard label="Total" value={formatMoney(totals.all)} tone="red" />
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
           {loading ? (
             <Loading text="Loading expenses..." />
           ) : expenses.length === 0 ? (
@@ -349,7 +349,7 @@ export default function Expenses() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[750px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-background text-xs uppercase text-muted">
                   <tr>
                     <th className="p-4">Date</th>
                     <th className="p-4">Category</th>
@@ -359,17 +359,17 @@ export default function Expenses() {
                     <th className="p-4" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {expenses.map((expense) => (
-                    <tr key={expense.id} className="hover:bg-slate-50/70">
+                    <tr key={expense.id} className="hover:bg-hover/70">
                       <td className="p-4">{formatDate(expense.expense_date)}</td>
                       <td className="p-4 font-semibold">{categoryLabel[expense.category] || expense.category}</td>
-                      <td className="p-4 text-slate-600">
+                      <td className="p-4 text-secondary">
                         {expense.category === "ads"
                           ? [expense.product_name || "General", expense.platform].filter(Boolean).join(" · ")
                           : "—"}
                       </td>
-                      <td className="p-4 text-slate-600">{expense.note || "—"}</td>
+                      <td className="p-4 text-secondary">{expense.note || "—"}</td>
                       <td className="p-4 text-right font-bold">{formatMoney(expense.amount)}</td>
                       <td className="p-4">
                         <div className="flex justify-end gap-3">
@@ -377,7 +377,7 @@ export default function Expenses() {
                             type="button"
                             aria-label="Edit"
                             onClick={() => setEditing(expense)}
-                            className="text-slate-500 hover:text-indigo-600"
+                            className="text-muted hover:text-brand"
                           >
                             <Pencil size={15} />
                           </button>
@@ -385,7 +385,7 @@ export default function Expenses() {
                             type="button"
                             aria-label="Delete"
                             onClick={() => remove(expense)}
-                            className="text-slate-500 hover:text-red-600"
+                            className="text-muted hover:text-danger"
                           >
                             <Trash2 size={15} />
                           </button>
@@ -399,7 +399,7 @@ export default function Expenses() {
           )}
         </section>
 
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-muted">
           Do not add stock purchases or per-order courier charges here. Product cost comes from the cost price, and
           courier charges are calculated per order (Settings → Courier charges).
         </p>

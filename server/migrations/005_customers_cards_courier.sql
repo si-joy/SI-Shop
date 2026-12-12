@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS public.customer_profiles (
 );
 
 -- Thank you card text (editable in Settings)
-INSERT INTO public.lumiso_settings (key, value)
+INSERT INTO public.si_shop_settings (key, value)
 VALUES (
   'thank_you_card',
   '{"title": "ধন্যবাদ!", "message": "SI Shop-এর সাথে থাকার জন্য আন্তরিক ধন্যবাদ। আপনার ঘর আলোয় ভরে উঠুক। কোনো সমস্যা হলে আমাদের সাথে যোগাযোগ করুন।", "footer": "SI Shop", "offer": ""}'::jsonb

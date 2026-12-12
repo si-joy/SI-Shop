@@ -1,6 +1,7 @@
 
 import {
   BrowserRouter,
+  Link,
   Routes,
   Route,
   Outlet,
@@ -8,7 +9,7 @@ import {
   useLocation,
   useNavigationType,
 } from "react-router-dom";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { initMetaPixel, trackMeta } from "./lib/metaPixel";
 
 import { AdminDataProvider } from "./context/AdminDataContext";
@@ -27,36 +28,38 @@ import OrderHelp from "./components/OrderHelp";
 import Footer from "./components/Footer";
 
 import CartDrawer from "./components/CartDrawer";
+import ShopChat from "./components/ShopChat";
+const ChatbotTraining = lazy(() => import("./admin/ChatbotTraining"));
 import WhatsAppButton from "./components/WhatsAppButton";
 import FlyingCart from "./components/FlyingCart";
 
 // STOREFRONT PAGES
 import Shop from "./pages/Shop";
-import Checkout from "./pages/Checkout";
+const Checkout = lazy(() => import("./pages/Checkout"));
 import Account from "./pages/Account";
 import ProductDetails from "./pages/ProductDetails";
 import About from "./pages/About";
 import CustomerInvoice from "./pages/CustomerInvoice";
 
 // ADMIN PAGES
-import AdminLogin from "./admin/AdminLogin";
-import AdminLayout from "./admin/AdminLayout";
-import Dashboard from "./admin/Dashboard";
-import Products from "./admin/Products";
-import ProductForm from "./admin/ProductForm";
-import Orders from "./admin/Orders";
-import OrderDetails from "./admin/OrderDetails";
-import OrderInvoice from "./admin/OrderInvoice";
-import Settings from "./admin/Settings";
-import Inventory from "./admin/Inventory";
-import Purchases from "./admin/Purchases";
-import Suppliers from "./admin/Suppliers";
-import Expenses from "./admin/Expenses";
-import Reports from "./admin/Reports";
-import Customers from "./admin/Customers";
-import ThankYouCards from "./admin/ThankYouCards";
-import NewOrder from "./admin/NewOrder";
-import Loans from "./admin/Loans";
+const AdminLogin = lazy(() => import("./admin/AdminLogin"));
+const AdminLayout = lazy(() => import("./admin/AdminLayout"));
+const Dashboard = lazy(() => import("./admin/Dashboard"));
+const Products = lazy(() => import("./admin/Products"));
+const ProductForm = lazy(() => import("./admin/ProductForm"));
+const Orders = lazy(() => import("./admin/Orders"));
+const OrderDetails = lazy(() => import("./admin/OrderDetails"));
+const OrderInvoice = lazy(() => import("./admin/OrderInvoice"));
+const Settings = lazy(() => import("./admin/Settings"));
+const Inventory = lazy(() => import("./admin/Inventory"));
+const Purchases = lazy(() => import("./admin/Purchases"));
+const Suppliers = lazy(() => import("./admin/Suppliers"));
+const Expenses = lazy(() => import("./admin/Expenses"));
+const Reports = lazy(() => import("./admin/Reports"));
+const Customers = lazy(() => import("./admin/Customers"));
+const ThankYouCards = lazy(() => import("./admin/ThankYouCards"));
+const NewOrder = lazy(() => import("./admin/NewOrder"));
+const Loans = lazy(() => import("./admin/Loans"));
 
 // HOMEPAGE
 function Home() {
@@ -67,6 +70,16 @@ function Home() {
       <OurProducts />
       <OrderHelp />
       {/* CustomerReviews shows demo reviews — add real customer reviews before showing it again */}
+    </main>
+  );
+}
+
+function PageNotFound() {
+  return (
+    <main className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-start justify-center px-6 py-16">
+      <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Page not found</h1>
+      <p className="mt-3 text-secondary">Check the address or continue browsing SI Shop.</p>
+      <Link to="/shop" className="si-shop-cta mt-6 rounded-lg px-5 py-3 font-semibold">Browse products</Link>
     </main>
   );
 }
@@ -106,14 +119,20 @@ function StoreLayout() {
   return (
     <div className="si-shop-site-bg">
       <MetaPageViews />
+      <a href="#store-content" className="sr-only z-[60] rounded-lg bg-surface px-4 py-3 text-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
+        Skip to content
+      </a>
       <Navbar />
 
-      <Outlet />
+      <div id="store-content" tabIndex={-1}>
+        <Outlet />
+      </div>
 
       <Footer />
 
       <CartDrawer />
       <FlyingCart />
+      <ShopChat />
       <WhatsAppButton />
     </div>
   );
@@ -130,12 +149,12 @@ function ProtectedAdminRoute() {
   // Wait until login and permission check finishes
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <main className="flex min-h-screen items-center justify-center bg-background px-4">
         <div className="text-center">
 
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-indigo-100 border-t-blue-600" />
 
-          <p className="mt-5 text-sm font-semibold text-slate-600">
+          <p className="mt-5 text-sm font-semibold text-secondary">
             Verifying admin access...
           </p>
 
@@ -179,6 +198,7 @@ export default function App() {
 
         <AdminDataProvider>
 
+          <Suspense fallback={<p role="status" className="p-6 text-secondary">Loading page…</p>}>
           <Routes>
 
             {/* CUSTOMER WEBSITE */}
@@ -219,6 +239,8 @@ export default function App() {
                 path="/account"
                 element={<Account />}
               />
+
+              <Route path="*" element={<PageNotFound />} />
 
             </Route>
 
@@ -330,7 +352,8 @@ export default function App() {
                 />
 
                 <Route
-                  path="settings"
+                  path="chatbot" element={<ChatbotTraining />} />
+                <Route path="settings"
                   element={<Settings />}
                 />
 
@@ -339,6 +362,7 @@ export default function App() {
             </Route>
 
           </Routes>
+          </Suspense>
 
         </AdminDataProvider>
 

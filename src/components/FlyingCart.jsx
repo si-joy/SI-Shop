@@ -1,4 +1,4 @@
-import { imageSrcSet, optimizeImage } from "../lib/image";
+import { optimizeImage } from "../lib/image";
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -14,7 +14,7 @@ export default function FlyingCart() {
 
       const { image, startRect, endRect } = event.detail;
 
-      if (!image || !startRect || !endRect) return;
+      if (!image || !startRect || !endRect || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       setFlight({
         image,
@@ -47,7 +47,7 @@ export default function FlyingCart() {
   return createPortal(
     <div
       key={flight.key}
-      className="pointer-events-none fixed z-[200] h-20 w-20 overflow-hidden rounded-xl border-2 border-white bg-white shadow-2xl"
+      className="pointer-events-none fixed z-[200] h-20 w-20 overflow-hidden rounded-xl border-2 border-white bg-surface shadow-2xl"
       style={{
         left: flight.startX - 40,
         top: flight.startY - 40,

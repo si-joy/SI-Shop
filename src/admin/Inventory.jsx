@@ -44,10 +44,10 @@ const reasons = [
 
 function stockState(product) {
   const stock = Number(product.stock);
-  if (stock <= 0) return { label: "Out of stock", className: "bg-red-50 text-red-700" };
+  if (stock <= 0) return { label: "Out of stock", className: "bg-danger-soft text-danger" };
   if (stock <= Number(product.low_stock_threshold))
-    return { label: "Low stock", className: "bg-amber-50 text-amber-700" };
-  return { label: "In stock", className: "bg-green-50 text-green-700" };
+    return { label: "Low stock", className: "bg-warning-soft text-warning" };
+  return { label: "In stock", className: "bg-success-soft text-success" };
 }
 
 // ADJUST STOCK POPUP
@@ -93,8 +93,8 @@ function AdjustStock({ product, onClose, onSaved }) {
               onClick={() => setDirection(value)}
               className={`rounded-xl border p-3 font-bold ${
                 direction === value
-                  ? "border-indigo-600 bg-indigo-50 text-indigo-700"
-                  : "border-slate-200 text-slate-600"
+                  ? "border-indigo-600 bg-hover text-brand"
+                  : "border-line text-secondary"
               }`}
             >
               {label}
@@ -102,7 +102,7 @@ function AdjustStock({ product, onClose, onSaved }) {
           ))}
         </div>
 
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Quantity
           <input
             type="number"
@@ -115,7 +115,7 @@ function AdjustStock({ product, onClose, onSaved }) {
           />
         </label>
 
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Reason
           <select value={reason} onChange={(event) => setReason(event.target.value)} className={inputClass}>
             {reasons.map((item) => (
@@ -126,17 +126,17 @@ function AdjustStock({ product, onClose, onSaved }) {
           </select>
         </label>
 
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Note (optional)
           <input value={note} maxLength={500} onChange={(event) => setNote(event.target.value)} className={inputClass} />
         </label>
 
-        <p className="rounded-xl bg-slate-50 p-3 text-slate-600">
+        <p className="rounded-xl bg-background p-3 text-secondary">
           Current stock <strong>{product.stock}</strong> → new stock{" "}
-          <strong className={nextStock < 0 ? "text-red-600" : "text-slate-900"}>{nextStock}</strong>
+          <strong className={nextStock < 0 ? "text-danger" : "text-foreground"}>{nextStock}</strong>
         </p>
 
-        {error && <p className="font-semibold text-red-600">{error}</p>}
+        {error && <p className="font-semibold text-danger">{error}</p>}
 
         <button type="submit" disabled={saving || !quantity || nextStock < 0} className={`${primaryButton} w-full`}>
           {saving ? "Saving..." : "Save Adjustment"}
@@ -159,13 +159,13 @@ function StockHistory({ product, onClose }) {
 
   return (
     <Modal title={`Stock history · ${product.name}`} onClose={onClose} wide>
-      {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
       {!movements && !error && <Loading text="Loading stock history..." />}
-      {movements?.length === 0 && <p className="text-sm text-slate-500">No stock movements yet.</p>}
+      {movements?.length === 0 && <p className="text-sm text-muted">No stock movements yet.</p>}
       {movements?.length > 0 && (
         <div className="max-h-[60vh] overflow-y-auto">
           <table className="w-full text-left text-sm">
-            <thead className="sticky top-0 bg-white text-xs uppercase text-slate-500">
+            <thead className="sticky top-0 bg-surface text-xs uppercase text-muted">
               <tr>
                 <th className="py-2">Date</th>
                 <th className="py-2">Type</th>
@@ -173,17 +173,17 @@ function StockHistory({ product, onClose }) {
                 <th className="py-2 text-right">Stock after</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {movements.map((movement) => (
                 <tr key={movement.id}>
-                  <td className="py-3 pr-3 text-xs text-slate-500">{formatDateTime(movement.created_at)}</td>
+                  <td className="py-3 pr-3 text-xs text-muted">{formatDateTime(movement.created_at)}</td>
                   <td className="py-3 pr-3">
                     <p className="font-semibold">{movementLabels[movement.movement_type] || movement.movement_type}</p>
-                    {movement.note && <p className="text-xs text-slate-500">{movement.note}</p>}
+                    {movement.note && <p className="text-xs text-muted">{movement.note}</p>}
                   </td>
                   <td
                     className={`py-3 text-right font-bold ${
-                      movement.change > 0 ? "text-green-700" : "text-red-600"
+                      movement.change > 0 ? "text-success" : "text-danger"
                     }`}
                   >
                     {movement.change > 0 ? `+${movement.change}` : movement.change}
@@ -277,7 +277,7 @@ export default function Inventory() {
         )}
 
         {(summary?.lowStock > 0 || summary?.outOfStock > 0) && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-warning-soft p-4 text-sm text-warning">
             <AlertTriangle size={19} className="mt-0.5 shrink-0" />
             <p>
               <strong>{summary.lowStock + summary.outOfStock} product(s)</strong> need restocking. Add a purchase
@@ -286,9 +286,9 @@ export default function Inventory() {
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <label className="flex min-w-[220px] flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 sm:max-w-md">
-            <Search size={18} className="text-slate-400" />
+        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-5 shadow-sm">
+          <label className="flex min-w-[220px] flex-1 items-center gap-3 rounded-xl border border-line bg-background px-4 py-3 sm:max-w-md">
+            <Search size={18} className="text-muted" />
             <input
               type="search"
               value={query}
@@ -307,7 +307,7 @@ export default function Inventory() {
               type="button"
               onClick={() => setFilter(value)}
               className={`rounded-lg px-4 py-2 text-xs font-bold ${
-                filter === value ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-indigo-50"
+                filter === value ? "bg-action text-white" : "bg-subtle text-secondary hover:bg-hover"
               }`}
             >
               {label}
@@ -315,7 +315,7 @@ export default function Inventory() {
           ))}
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
           {loading ? (
             <Loading text="Loading inventory..." />
           ) : visible.length === 0 ? (
@@ -323,7 +323,7 @@ export default function Inventory() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-background text-xs uppercase text-muted">
                   <tr>
                     <th className="p-4">Product</th>
                     <th className="p-4 text-right">Stock</th>
@@ -335,32 +335,32 @@ export default function Inventory() {
                     <th className="p-4">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {visible.map((product) => {
                     const state = stockState(product);
                     return (
-                      <tr key={product.id} className="hover:bg-slate-50/70">
+                      <tr key={product.id} className="hover:bg-hover/70">
                         <td className="p-4">
                           <div className="flex items-center gap-3">
                             {product.image_url ? (
                               <img src={optimizeImage(product.image_url, 100)} loading="lazy" alt="" className="h-10 w-10 rounded-lg object-cover" />
                             ) : (
-                              <div className="h-10 w-10 rounded-lg bg-slate-100" />
+                              <div className="h-10 w-10 rounded-lg bg-subtle" />
                             )}
                             <div>
-                              <p className="font-semibold text-slate-900">{product.name}</p>
-                              {!product.is_active && <p className="text-xs text-slate-400">Hidden from store</p>}
+                              <p className="font-semibold text-foreground">{product.name}</p>
+                              {!product.is_active && <p className="text-xs text-muted">Hidden from store</p>}
                             </div>
                           </div>
                         </td>
                         <td className="p-4 text-right text-base font-extrabold">{product.stock}</td>
-                        <td className="p-4 text-right text-slate-600">{product.reserved || "—"}</td>
-                        <td className="p-4 text-right text-slate-600">{product.low_stock_threshold}</td>
+                        <td className="p-4 text-right text-secondary">{product.reserved || "—"}</td>
+                        <td className="p-4 text-right text-secondary">{product.low_stock_threshold}</td>
                         <td className="p-4 text-right">
                           {Number(product.cost_price) > 0 ? (
                             formatMoney(product.cost_price)
                           ) : (
-                            <span className="text-xs text-slate-400">Not set</span>
+                            <span className="text-xs text-muted">Not set</span>
                           )}
                         </td>
                         <td className="p-4 text-right">{formatMoney(product.price)}</td>
@@ -374,7 +374,7 @@ export default function Inventory() {
                             <button
                               type="button"
                               onClick={() => setAdjusting(product)}
-                              className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                              className="inline-flex items-center gap-1 text-brand hover:underline"
                             >
                               <SlidersHorizontal size={14} />
                               Adjust
@@ -382,7 +382,7 @@ export default function Inventory() {
                             <button
                               type="button"
                               onClick={() => setViewing(product)}
-                              className="inline-flex items-center gap-1 text-slate-600 hover:underline"
+                              className="inline-flex items-center gap-1 text-secondary hover:underline"
                             >
                               <History size={14} />
                               History
@@ -398,7 +398,7 @@ export default function Inventory() {
           )}
         </section>
 
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-muted">
           "Pending orders" are units in orders not yet confirmed. Stock is deducted only when you confirm an order.
           Cost price updates automatically (average) when you add a purchase.
         </p>

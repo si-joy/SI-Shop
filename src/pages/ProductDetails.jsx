@@ -10,7 +10,7 @@ import {
 } from "react-router-dom";
 import DOMPurify from "dompurify";
 
-import { descriptionToHtml } from "../components/RichTextEditor";
+import { descriptionToHtml } from "../lib/descriptionToHtml";
 
 import RelatedProducts from "../components/RelatedProducts";
 
@@ -209,25 +209,25 @@ export default function ProductDetails() {
   // PRODUCT NOT FOUND
   if (!product) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-4 py-16">
-        <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
+      <main className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-16">
+        <div className="w-full max-w-lg rounded-3xl border border-line bg-surface px-6 py-14 text-center shadow-sm">
 
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-hover text-brand">
             <PackageX size={38} />
           </div>
 
-          <h1 className="mt-6 text-2xl font-extrabold text-slate-900">
+          <h1 className="mt-6 text-2xl font-extrabold text-foreground">
             Product Not Found
           </h1>
 
-          <p className="mt-3 text-sm leading-7 text-slate-500">
+          <p className="mt-3 text-sm leading-7 text-muted">
             Sorry, this product is currently
             unavailable or has been removed.
           </p>
 
           <Link
             to="/shop"
-            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
+            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-action px-6 py-3 text-sm font-bold text-white transition hover:bg-action-hover"
           >
             <ArrowLeft size={17} />
             All products
@@ -239,27 +239,27 @@ export default function ProductDetails() {
   }
 
   return (
-    <main className="si-detail-page min-h-screen bg-white sm:bg-slate-50">
+    <main className="si-detail-page min-h-screen bg-surface sm:bg-background">
 
-      <div className="mx-auto max-w-7xl pb-8 sm:px-6 sm:py-10 lg:py-16">
+      <div className="si-container pb-8 sm:px-6 sm:py-10 lg:py-16">
 
         {/* BACK TO SHOP */}
         <Link
           to="/shop"
-          className="mb-8 hidden items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-indigo-600 sm:inline-flex"
+          className="mb-8 hidden items-center gap-2 text-sm font-semibold text-muted transition hover:text-brand sm:inline-flex"
         >
           <ArrowLeft size={17} />
           Back to Shop
         </Link>
 
         {/* PRODUCT DETAILS CARD */}
-        <div className="grid grid-cols-1 gap-5 bg-white sm:gap-10 sm:rounded-3xl sm:border sm:border-slate-200 sm:p-5 sm:shadow-sm md:grid-cols-2 md:p-10 lg:gap-14">
+        <div className="grid grid-cols-1 gap-5 bg-surface sm:gap-10 sm:rounded-3xl sm:border sm:border-line sm:p-5 sm:shadow-sm md:grid-cols-2 md:p-10 lg:gap-14">
 
           {/* PRODUCT IMAGE GALLERY */}
           <div className="min-w-0">
 
             {/* MAIN IMAGE */}
-            <div className="relative mx-4 mt-3 aspect-square overflow-hidden rounded-2xl bg-slate-50 sm:mx-0 sm:mt-0">
+            <div className="relative mx-4 mt-3 aspect-square overflow-hidden rounded-2xl bg-background sm:mx-0 sm:mt-0">
 
               {currentImage ? (
                 <img
@@ -272,7 +272,7 @@ export default function ProductDetails() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-slate-400">
+                <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-muted">
                   <PackageX size={48} />
                   <span className="text-sm font-medium">
                     No Product Image
@@ -312,7 +312,7 @@ export default function ProductDetails() {
                     className={`aspect-square overflow-hidden rounded-lg border-2 transition sm:rounded-xl ${
                       activeImage === index
                         ? "border-indigo-600"
-                        : "border-slate-200 hover:border-indigo-300"
+                        : "border-line hover:border-indigo-300"
                     }`}
                   >
                     <img
@@ -334,20 +334,20 @@ export default function ProductDetails() {
           <div className="flex flex-col px-4 sm:px-0">
 
             {/* PRODUCT NAME */}
-            <h1 className="text-xl font-bold leading-snug text-ink sm:text-2xl lg:text-[28px]">
+            <h1 className="text-xl font-bold leading-snug text-foreground sm:text-2xl lg:text-[28px]">
               {product.name}
             </h1>
 
             {/* PRODUCT PRICE */}
             <div className="mt-3 flex flex-wrap items-center gap-3">
 
-              <span className="si-shop-price text-2xl font-bold text-ink sm:text-3xl">
+              <span className="si-shop-price text-2xl font-bold text-foreground sm:text-3xl">
                 {money(price)}
               </span>
 
               {discountPercent > 0 && (
                 <>
-                  <span className="si-shop-price text-lg text-slate-400 line-through">
+                  <span className="si-shop-price text-lg text-muted line-through">
                     {money(product.regularPrice)}
                   </span>
 
@@ -363,8 +363,8 @@ export default function ProductDetails() {
             <div
               className={`mt-3 flex items-center gap-2 text-sm font-semibold ${
                 available
-                  ? "text-green-600"
-                  : "text-red-600"
+                  ? "text-success"
+                  : "text-danger"
               }`}
             >
               <CheckCircle2 size={18} />
@@ -376,20 +376,20 @@ export default function ProductDetails() {
 
             {/* SHORT DESCRIPTION */}
             {product.shortDescription?.trim() ? (
-              <p className="mt-4 hidden whitespace-pre-line text-sm leading-6 text-slate-600 sm:block">
+              <p className="mt-4 hidden whitespace-pre-line text-sm leading-6 text-secondary sm:block">
                 {product.shortDescription}
               </p>
             ) : null}
 
-            <div className="my-5 border-t border-slate-100" />
+            <div className="my-5 border-t border-line" />
 
             {/* QUANTITY */}
             <div className="flex items-center gap-4">
-            <p className="text-sm font-bold text-slate-800">
+            <p className="text-sm font-bold text-foreground">
               Quantity
             </p>
 
-            <div className="flex w-fit items-center overflow-hidden rounded-xl border border-slate-200">
+            <div className="flex w-fit items-center overflow-hidden rounded-xl border border-line">
 
               {/* DECREASE */}
               <button
@@ -397,13 +397,13 @@ export default function ProductDetails() {
                 onClick={decrease}
                 disabled={!available || quantity <= 1}
                 aria-label="Decrease quantity"
-                className="flex h-11 w-11 items-center justify-center transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-11 w-11 items-center justify-center transition hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Minus size={18} />
               </button>
 
               {/* QUANTITY VALUE */}
-              <span className="flex h-11 min-w-11 items-center justify-center border-x border-slate-200 text-base font-bold">
+              <span className="flex h-11 min-w-11 items-center justify-center border-x border-line text-base font-bold">
                 {Math.min(quantity, Math.max(1, stock))}
               </span>
 
@@ -413,7 +413,7 @@ export default function ProductDetails() {
                 onClick={increase}
                 disabled={!available || quantity >= stock}
                 aria-label="Increase quantity"
-                className="flex h-11 w-11 items-center justify-center transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-11 w-11 items-center justify-center transition hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Plus size={18} />
               </button>
@@ -445,7 +445,7 @@ export default function ProductDetails() {
                 type="button"
                 disabled={!available}
                 onClick={handleAddToCart}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-indigo-600 bg-white px-4 py-3.5 text-sm font-bold text-indigo-600 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-indigo-600 bg-surface px-4 py-3.5 text-sm font-bold text-brand transition hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ShoppingCart size={19} />
 
@@ -457,20 +457,20 @@ export default function ProductDetails() {
             </div>
 
             {/* BENEFITS */}
-            <div className="mt-5 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
+            <div className="mt-5 grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
 
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+              <div className="flex items-center gap-2 text-xs font-medium text-secondary">
                 <Truck
                   size={18}
-                  className="text-indigo-600"
+                  className="text-brand"
                 />
                 Delivery across Bangladesh
               </div>
 
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+              <div className="flex items-center gap-2 text-xs font-medium text-secondary">
                 <ShieldCheck
                   size={18}
-                  className="text-indigo-600"
+                  className="text-brand"
                 />
                 Cash on delivery
               </div>
@@ -481,12 +481,12 @@ export default function ProductDetails() {
         </div>
 
         {/* DYNAMIC PRODUCT DESCRIPTION */}
-        <section className="mt-8 overflow-hidden border-y border-slate-100 bg-white sm:mt-10 sm:rounded-2xl sm:border">
+        <section className="mt-8 overflow-hidden border-y border-line bg-surface sm:mt-10 sm:rounded-2xl sm:border">
 
           {/* DESCRIPTION HEADER */}
-          <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4 sm:px-8 sm:py-5">
-            <FileText size={20} className="text-slate-400" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-ink">
+          <div className="flex items-center gap-3 border-b border-line px-4 py-4 sm:px-8 sm:py-5">
+            <FileText size={20} className="text-muted" aria-hidden="true" />
+            <h2 className="text-xl font-bold text-foreground">
               Description
             </h2>
 
@@ -507,7 +507,7 @@ export default function ProductDetails() {
       }}
     />
   ) : (
-    <p className="text-sm text-slate-400">
+    <p className="text-sm text-muted">
       Product description will be available soon.
     </p>
   )}

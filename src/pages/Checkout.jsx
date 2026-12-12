@@ -48,7 +48,7 @@ const money = (amount) =>
   `৳${Number(amount || 0).toLocaleString("en-BD")}`;
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-base text-slate-900 outline-none sm:px-4 sm:py-3.5 sm:text-sm transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-foreground outline-none sm:px-4 sm:py-3.5 sm:text-sm transition placeholder:text-muted focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
 
 import AccountSetupCard from "../components/AccountSetupCard";
 import { API_URL } from "../lib/api";
@@ -474,60 +474,60 @@ export default function Checkout() {
   // SUCCESS PAGE
   if (placedOrder) {
     return (
-      <main className="flex min-h-[75vh] items-center justify-center bg-slate-50 px-4 py-16">
-        <div className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm sm:p-12">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-green-600">
+      <main className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-16">
+        <div className="w-full max-w-xl rounded-3xl border border-line bg-surface p-8 text-center shadow-sm sm:p-12">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-success-soft text-success">
             <CheckCircle2 size={42} />
           </div>
 
-          <h1 className="mt-6 text-3xl font-extrabold text-slate-900">
+          <h1 className="mt-6 text-3xl font-extrabold text-foreground">
             অর্ডার হয়ে গেছে!
           </h1>
 
-          <p className="mt-4 text-sm leading-7 text-slate-500">
+          <p className="mt-4 text-sm leading-7 text-muted">
             আপনার অর্ডার সফলভাবে গ্রহণ করা হয়েছে।
             Cash on Delivery-এর মাধ্যমে পণ্য
             হাতে পাওয়ার পর টাকা পরিশোধ করবেন।
           </p>
 
-          <div className="mt-6 rounded-2xl bg-indigo-50 p-5 text-left">
-            <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+          <div className="mt-6 rounded-2xl bg-hover p-5 text-left">
+            <p className="text-xs font-bold uppercase tracking-wider text-brand">
               Order ID
             </p>
 
-            <p className="mt-2 break-all text-sm font-bold text-slate-900">
+            <p className="mt-2 break-all text-sm font-bold text-foreground">
               {placedOrder.id}
             </p>
 
             <div className="mt-4 flex justify-between text-sm">
-              <span className="text-slate-600">
+              <span className="text-secondary">
                 মোট
               </span>
-              <strong className="text-indigo-600">
+              <strong className="text-brand">
                 {money(placedOrder.estimatedTotal)}
               </strong>
             </div>
 
             <div className="mt-3 flex justify-between text-sm">
-              <span className="text-slate-600">
+              <span className="text-secondary">
                 পেমেন্ট
               </span>
-              <strong className="text-slate-900">
+              <strong className="text-foreground">
                 ক্যাশ অন ডেলিভারি
               </strong>
             </div>
 
             <div className="mt-3 flex justify-between text-sm">
-              <span className="text-slate-600">
+              <span className="text-secondary">
                 অবস্থা
               </span>
-              <strong className="text-slate-900">
+              <strong className="text-foreground">
                 {placedOrder.status === "pending" ? "কনফার্মের অপেক্ষায়" : placedOrder.status}
               </strong>
             </div>
           </div>
 
-          <p className="mt-4 text-xs leading-6 text-slate-500">
+          <p className="mt-4 text-xs leading-6 text-muted">
             আমরা শিগগিরই ফোন করে অর্ডার কনফার্ম করব। ফোনটা খোলা রাখুন।
           </p>
 
@@ -536,7 +536,7 @@ export default function Checkout() {
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link
               to={`/order/${placedOrder.id}/invoice`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-6 py-3 text-sm font-bold text-indigo-600 transition hover:bg-indigo-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-surface px-6 py-3 text-sm font-bold text-brand transition hover:bg-hover"
             >
               <FileDown size={18} />
               ইনভয়েস ডাউনলোড
@@ -544,7 +544,7 @@ export default function Checkout() {
 
             <Link
               to="/shop"
-              className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
+              className="inline-flex items-center justify-center rounded-xl bg-action px-6 py-3 text-sm font-bold text-white transition hover:bg-action-hover"
             >
               আরও কেনাকাটা করুন
             </Link>
@@ -555,15 +555,15 @@ export default function Checkout() {
   }
 
   return (
-    <main className="si-checkout-page min-h-screen bg-mist px-3 py-4 sm:px-6 sm:py-8 md:py-12">
-      <div className="mx-auto max-w-6xl">
+    <main className="si-checkout-page min-h-screen bg-mist py-4 sm:py-8 md:py-12">
+      <div className="si-container">
         {/* HEADER */}
         <div className="mb-4 px-1 sm:mb-8 sm:px-0">
-          <h1 className="text-2xl font-bold text-ink sm:text-4xl">
+          <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
             অর্ডার সম্পন্ন করুন
           </h1>
 
-          <p className="mt-1 text-[13px] leading-5 text-slate-500 sm:mt-2 sm:text-base">
+          <p className="mt-1 text-[13px] leading-5 text-muted sm:mt-2 sm:text-base">
             নাম, ফোন আর ঠিকানা দিন। অগ্রিম টাকা লাগবে না — পণ্য হাতে পেয়ে দাম দেবেন।
           </p>
         </div>
@@ -571,17 +571,17 @@ export default function Checkout() {
         {/* CHECKOUT GRID */}
         <div className="grid grid-cols-1 items-start gap-3 sm:gap-7 lg:grid-cols-[1.3fr_1fr]">
           {/* DELIVERY INFORMATION */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-8">
             <div className="mb-4 flex items-center gap-3 sm:mb-7">
-              <div className="rounded-xl bg-indigo-50 p-2 text-indigo-600 sm:p-3">
+              <div className="rounded-xl bg-hover p-2 text-brand sm:p-3">
                 <UserRound size={22} />
               </div>
 
               <div>
-                <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                <h2 className="text-base font-extrabold text-foreground sm:text-lg">
                   ডেলিভারির তথ্য
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   আপনার নাম, মোবাইল নম্বর ও ঠিকানা দিন।
                 </p>
               </div>
@@ -596,7 +596,7 @@ export default function Checkout() {
               <div>
                 <label
                   htmlFor="customerName"
-                  className="mb-1.5 block text-sm font-semibold text-slate-700 sm:mb-2"
+                  className="mb-1.5 block text-sm font-semibold text-secondary sm:mb-2"
                 >
                   আপনার নাম{" "}
                   <span className="text-red-500">*</span>
@@ -621,7 +621,7 @@ export default function Checkout() {
               <div>
                 <label
                   htmlFor="phone"
-                  className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-700 sm:mb-2"
+                  className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-secondary sm:mb-2"
                 >
                   <Phone size={15} />
                   মোবাইল নম্বর
@@ -657,7 +657,7 @@ export default function Checkout() {
                     সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।
                   </p>
                 ) : (
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-muted">
                     ১১ সংখ্যার মোবাইল নম্বর (01XXXXXXXXX)
                   </p>
                 )}
@@ -688,19 +688,19 @@ export default function Checkout() {
 
               {/* DELIVERY NOTE */}
               {form.district && (
-                <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3 sm:p-4">
+                <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-hover p-3 sm:p-4">
                   <Truck
                     size={19}
-                    className="mt-0.5 shrink-0 text-indigo-600"
+                    className="mt-0.5 shrink-0 text-brand"
                   />
 
                   <div>
-                    <p className="text-sm font-bold text-slate-900">
+                    <p className="text-sm font-bold text-foreground">
                       ডেলিভারি চার্জ:{" "}
                       {money(deliveryCharge)}
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-muted">
                       {isDhakaDistrict
                         ? "ঢাকা জেলার ভেতরে — ৳70"
                         : "ঢাকা জেলার বাইরে — ৳130"}
@@ -713,7 +713,7 @@ export default function Checkout() {
               <div>
                 <label
                   htmlFor="address"
-                  className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-700 sm:mb-2"
+                  className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-secondary sm:mb-2"
                 >
                   <MapPin size={15} />
                   সম্পূর্ণ ঠিকানা
@@ -737,17 +737,17 @@ export default function Checkout() {
           </section>
 
           {/* ORDER SUMMARY */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-7">
+          <section className="rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-7">
             <div className="mb-4 flex items-center gap-3 sm:mb-6">
-              <div className="rounded-xl bg-indigo-50 p-2 text-indigo-600 sm:p-2.5">
+              <div className="rounded-xl bg-hover p-2 text-brand sm:p-2.5">
                 <ShoppingBag size={21} />
               </div>
 
               <div>
-                <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                <h2 className="text-base font-extrabold text-foreground sm:text-lg">
                   আপনার অর্ডার
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted">
                   {checkoutCount}টি প্রোডাক্ট
                 </p>
               </div>
@@ -771,7 +771,7 @@ export default function Checkout() {
                   return (
                     <div
                       key={item.slug}
-                      className="flex gap-3 border-b border-slate-100 pb-3 last:border-b-0 last:pb-0 sm:pb-5"
+                      className="flex gap-3 border-b border-line pb-3 last:border-b-0 last:pb-0 sm:pb-5"
                     >
                       {/* PRODUCT IMAGE */}
                       <div className="shrink-0">
@@ -784,18 +784,18 @@ export default function Checkout() {
                           loading="lazy"
                           decoding="async"
                           alt={item.name}
-                          className="h-16 w-16 rounded-xl border border-slate-100 bg-slate-50 object-cover sm:h-20 sm:w-20"
+                          className="h-16 w-16 rounded-xl border border-line bg-background object-cover sm:h-20 sm:w-20"
                         />
                       </div>
 
                       {/* PRODUCT DETAILS */}
                       <div className="min-w-0 flex-1">
-                        <h3 className="line-clamp-2 text-sm font-bold leading-5 text-slate-900">
+                        <h3 className="line-clamp-2 text-sm font-bold leading-5 text-foreground">
                           {currentProduct?.name ||
                             item.name}
                         </h3>
 
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-muted">
                           {money(currentPrice)} per item
                         </p>
 
@@ -803,14 +803,14 @@ export default function Checkout() {
                           (!currentProduct ||
                             currentProduct.isActive !== true ||
                             currentStock < Number(item.quantity)) && (
-                            <p className="mt-2 text-xs font-semibold text-red-600">
+                            <p className="mt-2 text-xs font-semibold text-danger">
                               Product unavailable or insufficient stock.
                             </p>
                           )}
 
                         {/* QUANTITY AND TOTAL */}
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 sm:mt-3">
-                          <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white">
+                          <div className="flex items-center overflow-hidden rounded-lg border border-line bg-surface">
                             <button
                               type="button"
                               onClick={() =>
@@ -821,12 +821,12 @@ export default function Checkout() {
                                 Number(item.quantity) <= 1
                               }
                               aria-label={`Decrease quantity of ${item.name}`}
-                              className="flex h-8 w-8 items-center justify-center text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-30"
+                              className="flex h-8 w-8 items-center justify-center text-secondary transition hover:bg-hover hover:text-brand disabled:cursor-not-allowed disabled:opacity-30"
                             >
                               <Minus size={14} />
                             </button>
 
-                            <span className="flex h-8 min-w-8 items-center justify-center border-x border-slate-200 px-2 text-xs font-bold text-slate-900">
+                            <span className="flex h-8 min-w-8 items-center justify-center border-x border-line px-2 text-xs font-bold text-foreground">
                               {item.quantity}
                             </span>
 
@@ -842,13 +842,13 @@ export default function Checkout() {
                                 Number(item.quantity) >= currentStock
                               }
                               aria-label={`Increase quantity of ${item.name}`}
-                              className="flex h-8 w-8 items-center justify-center text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-30"
+                              className="flex h-8 w-8 items-center justify-center text-secondary transition hover:bg-hover hover:text-brand disabled:cursor-not-allowed disabled:opacity-30"
                             >
                               <Plus size={14} />
                             </button>
                           </div>
 
-                          <strong className="text-sm font-extrabold text-slate-900">
+                          <strong className="text-sm font-extrabold text-foreground">
                             {money(
                               currentPrice *
                                 Number(item.quantity)
@@ -861,7 +861,7 @@ export default function Checkout() {
                           type="button"
                           disabled={submitting}
                           onClick={() => removeProduct(item)}
-                          className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-slate-400 transition hover:text-red-500 disabled:opacity-50"
+                          className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted transition hover:text-red-500 disabled:opacity-50"
                         >
                           <Trash2 size={13} />
                           বাদ দিন
@@ -877,13 +877,13 @@ export default function Checkout() {
                     className="mx-auto text-slate-300"
                   />
 
-                  <p className="mt-3 text-sm text-slate-500">
+                  <p className="mt-3 text-sm text-muted">
                     কার্টে কোনো প্রোডাক্ট নেই।
                   </p>
 
                   <Link
                     to="/shop"
-                    className="mt-3 inline-block text-sm font-semibold text-indigo-600"
+                    className="mt-3 inline-block text-sm font-semibold text-brand"
                   >
                     আরও কেনাকাটা করুন
                   </Link>
@@ -892,35 +892,35 @@ export default function Checkout() {
             </div>
 
             {/* PRICING SUMMARY */}
-            <div className="mt-4 space-y-2.5 border-t border-slate-200 pt-4 sm:mt-7 sm:space-y-4 sm:pt-5">
+            <div className="mt-4 space-y-2.5 border-t border-line pt-4 sm:mt-7 sm:space-y-4 sm:pt-5">
               <div className="flex justify-between gap-3 text-sm">
-                <span className="text-slate-500">
+                <span className="text-muted">
                   প্রোডাক্টের দাম
                 </span>
-                <strong className="text-slate-900">
+                <strong className="text-foreground">
                   {money(checkoutSubtotal)}
                 </strong>
               </div>
 
               <div className="flex justify-between gap-3 text-sm">
-                <span className="flex items-center gap-2 text-slate-500">
+                <span className="flex items-center gap-2 text-muted">
                   <Truck size={17} />
                   ডেলিভারি চার্জ
                 </span>
 
-                <strong className="text-slate-900">
+                <strong className="text-foreground">
                   {form.district
                     ? money(deliveryCharge)
                     : "জেলা বেছে নিন"}
                 </strong>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3 sm:pt-4">
-                <span className="text-base font-extrabold text-slate-900 sm:text-lg">
+              <div className="flex items-center justify-between gap-3 border-t border-line pt-3 sm:pt-4">
+                <span className="text-base font-extrabold text-foreground sm:text-lg">
                   সর্বমোট
                 </span>
 
-                <span className="text-xl font-extrabold text-indigo-600">
+                <span className="text-xl font-extrabold text-brand">
                   {form.district
                     ? money(grandTotal)
                     : "—"}
@@ -929,19 +929,19 @@ export default function Checkout() {
             </div>
 
             {/* CASH ON DELIVERY */}
-            <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-3 sm:mt-6 sm:p-4">
+            <div className="mt-4 rounded-xl border border-indigo-100 bg-hover p-3 sm:mt-6 sm:p-4">
               <div className="flex items-start gap-3">
                 <CheckCircle2
                   size={20}
-                  className="mt-0.5 shrink-0 text-indigo-600"
+                  className="mt-0.5 shrink-0 text-brand"
                 />
 
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="text-sm font-bold text-foreground">
                     ক্যাশ অন ডেলিভারি
                   </h3>
 
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                  <p className="mt-1 text-xs leading-5 text-muted">
                     পণ্য হাতে পাওয়ার পর টাকা পরিশোধ করুন।
                   </p>
                 </div>
@@ -952,7 +952,7 @@ export default function Checkout() {
             {formMessage && (
               <div
                 role="alert"
-                className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                className="mt-5 rounded-xl border border-red-200 bg-danger-soft p-3 text-sm text-danger"
               >
                 {formMessage}
               </div>
@@ -978,14 +978,14 @@ export default function Checkout() {
                 : "অর্ডার কনফার্ম করুন"}
             </button>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
+            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted">
               <ShieldCheck size={14} />
               ক্যাশ অন ডেলিভারি
             </div>
 
             <Link
               to="/shop"
-              className="mt-5 flex items-center justify-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-indigo-600"
+              className="mt-5 flex items-center justify-center gap-2 text-sm font-semibold text-muted transition hover:text-brand"
             >
               <ArrowLeft size={16} />
               আরও কেনাকাটা করুন

@@ -33,13 +33,13 @@ import BusinessSnapshot from "./BusinessSnapshot";
 
 // ORDER STATUS COLORS
 const statusColors = {
-  pending: "bg-amber-50 text-amber-700",
-  confirmed: "bg-indigo-50 text-indigo-700",
-  processing: "bg-indigo-50 text-indigo-700",
+  pending: "bg-warning-soft text-warning",
+  confirmed: "bg-hover text-brand",
+  processing: "bg-hover text-brand",
   shipped: "bg-purple-50 text-purple-700",
-  delivered: "bg-green-50 text-green-700",
-  cancelled: "bg-red-50 text-red-700",
-  returned: "bg-orange-50 text-orange-700",
+  delivered: "bg-success-soft text-success",
+  cancelled: "bg-danger-soft text-danger",
+  returned: "bg-warning-soft text-warning",
 };
 
 export default function Dashboard() {
@@ -266,15 +266,15 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-center justify-between gap-4">
 
           <div>
-            <p className="text-sm font-semibold text-indigo-600">
+            <p className="text-sm font-semibold text-brand">
               SI Shop Store Management
             </p>
 
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground">
               Dashboard Overview
             </h1>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-muted">
               Monitor your products, orders and store performance.
             </p>
           </div>
@@ -282,10 +282,10 @@ export default function Dashboard() {
           <div className="flex flex-wrap items-center gap-3">
 
             {/* STORE LABEL */}
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700">
+            <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-secondary">
               <Store
                 size={18}
-                className="text-indigo-600"
+                className="text-brand"
               />
               SI Shop Admin
             </div>
@@ -299,7 +299,7 @@ export default function Dashboard() {
                 productsLoading
               }
               onClick={handleRefresh}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 transition hover:border-indigo-200 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold text-secondary transition hover:border-indigo-200 hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw
                 size={17}
@@ -322,7 +322,7 @@ export default function Dashboard() {
         {hasError && (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-danger-soft p-4 text-sm text-danger"
           >
             <AlertCircle
               size={20}
@@ -350,7 +350,7 @@ export default function Dashboard() {
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="mt-2 font-bold text-red-700 underline disabled:opacity-50"
+                className="mt-2 font-bold text-danger underline disabled:opacity-50"
               >
                 Try Again
               </button>
@@ -370,16 +370,16 @@ export default function Dashboard() {
             return (
               <div
                 key={stat.title}
-                className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-indigo-100 hover:shadow-md sm:p-6"
+                className="min-w-0 rounded-2xl border border-line bg-surface p-3 shadow-sm transition hover:border-indigo-100 hover:shadow-md sm:p-6"
               >
 
                 <div className="flex items-center gap-2 sm:justify-between">
 
-                  <div className="rounded-lg bg-indigo-50 p-1.5 text-indigo-600 sm:rounded-xl sm:p-3">
+                  <div className="rounded-lg bg-hover p-1.5 text-brand sm:rounded-xl sm:p-3">
                     <Icon size={21} className="h-4 w-4 sm:h-[21px] sm:w-[21px]" />
                   </div>
 
-                  <p className="min-w-0 flex-1 truncate text-xs font-medium text-slate-500 sm:hidden">
+                  <p className="min-w-0 flex-1 truncate text-xs font-medium text-muted sm:hidden">
                     {stat.title}
                   </p>
 
@@ -390,12 +390,12 @@ export default function Dashboard() {
 
                 </div>
 
-                <p className="mt-5 hidden text-sm font-medium text-slate-500 sm:block">
+                <p className="mt-5 hidden text-sm font-medium text-muted sm:block">
                   {stat.title}
                 </p>
 
                 {stat.loading ? (
-                  <div className="mt-3 flex items-center gap-2 text-indigo-600">
+                  <div className="mt-3 flex items-center gap-2 text-brand">
                     <Loader2
                       size={19}
                       className="animate-spin"
@@ -406,19 +406,19 @@ export default function Dashboard() {
                     </span>
                   </div>
                 ) : (
-                  <p className="mt-1.5 break-words text-lg font-extrabold text-slate-900 sm:mt-2 sm:text-3xl">
+                  <p className="mt-1.5 break-words text-lg font-extrabold text-foreground sm:mt-2 sm:text-3xl">
                     {stat.value}
                   </p>
                 )}
 
-                <p className="mt-2 hidden text-xs text-slate-400 sm:block">
+                <p className="mt-2 hidden text-xs text-muted sm:block">
                   {stat.description}
                 </p>
 
                 {stat.link && (
                   <Link
                     to={stat.link}
-                    className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline sm:mt-3"
+                    className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline sm:mt-3"
                   >
                     View inventory
                     <ArrowUpRight size={13} />
@@ -436,7 +436,7 @@ export default function Dashboard() {
 
           <Link
             to="/admin/orders"
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-3 text-sm font-bold text-white transition hover:bg-action-hover"
           >
             <ShoppingBag size={17} />
             Manage Orders
@@ -444,7 +444,7 @@ export default function Dashboard() {
 
           <Link
             to="/admin/products"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-indigo-200 hover:text-indigo-600"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-bold text-secondary transition hover:border-indigo-200 hover:text-brand"
           >
             <Package size={17} />
             Manage Products
@@ -453,23 +453,23 @@ export default function Dashboard() {
         </div>
 
         {/* RECENT ORDERS */}
-        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
 
-          <div className="flex items-center justify-between border-b border-slate-200 p-6">
+          <div className="flex items-center justify-between border-b border-line p-6">
 
             <div>
-              <h2 className="text-lg font-extrabold text-slate-900">
+              <h2 className="text-lg font-extrabold text-foreground">
                 Recent Orders
               </h2>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-muted">
                 Your latest customer orders from Neon Database.
               </p>
             </div>
 
             <Link
               to="/admin/orders"
-              className="text-sm font-semibold text-indigo-600 hover:underline"
+              className="text-sm font-semibold text-brand hover:underline"
             >
               View All
             </Link>
@@ -482,10 +482,10 @@ export default function Dashboard() {
 
               <Loader2
                 size={30}
-                className="animate-spin text-indigo-600"
+                className="animate-spin text-brand"
               />
 
-              <p className="mt-4 text-sm font-semibold text-slate-500">
+              <p className="mt-4 text-sm font-semibold text-muted">
                 Loading recent orders...
               </p>
             </div>
@@ -497,7 +497,7 @@ export default function Dashboard() {
                 className="text-red-400"
               />
 
-              <p className="mt-4 text-sm font-semibold text-slate-600">
+              <p className="mt-4 text-sm font-semibold text-secondary">
                 Unable to load recent orders.
               </p>
             </div>
@@ -511,11 +511,11 @@ export default function Dashboard() {
                 className="text-slate-300"
               />
 
-              <p className="mt-4 font-semibold text-slate-900">
+              <p className="mt-4 font-semibold text-foreground">
                 No orders yet
               </p>
 
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-muted">
                 New customer orders will appear here.
               </p>
 
@@ -527,7 +527,7 @@ export default function Dashboard() {
 
               <table className="w-full min-w-[650px] text-left text-sm">
 
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-background text-xs uppercase text-muted">
 
                   <tr>
                     <th className="p-4">
@@ -553,12 +553,12 @@ export default function Dashboard() {
 
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
 
                   {recentOrders.map((order) => (
                     <tr
                       key={order.id}
-                      className="transition hover:bg-slate-50/70"
+                      className="transition hover:bg-hover/70"
                     >
 
                       {/* ORDER ID */}
@@ -566,7 +566,7 @@ export default function Dashboard() {
 
                         <Link
                           to={`/admin/orders/${order.id}`}
-                          className="font-semibold text-indigo-600 hover:underline"
+                          className="font-semibold text-brand hover:underline"
                         >
                           #{String(order.id).slice(0, 8)}
                         </Link>
@@ -574,12 +574,12 @@ export default function Dashboard() {
                       </td>
 
                       {/* CUSTOMER */}
-                      <td className="p-4 font-medium text-slate-900">
+                      <td className="p-4 font-medium text-foreground">
                         {order.customerName || "—"}
                       </td>
 
                       {/* TOTAL */}
-                      <td className="p-4 font-bold text-slate-900">
+                      <td className="p-4 font-bold text-foreground">
                         {formatMoney(order.total)}
                       </td>
 
@@ -589,7 +589,7 @@ export default function Dashboard() {
                         <span
                           className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ${
                             statusColors[order.status] ||
-                            "bg-slate-100 text-slate-600"
+                            "bg-subtle text-secondary"
                           }`}
                         >
                           {order.status}
@@ -598,7 +598,7 @@ export default function Dashboard() {
                       </td>
 
                       {/* DATE */}
-                      <td className="p-4 text-slate-600">
+                      <td className="p-4 text-secondary">
                         {order.createdAt
                           ? new Date(
                               order.createdAt
@@ -624,7 +624,7 @@ export default function Dashboard() {
         </section>
 
         {/* FOOTER NOTE */}
-        <p className="mt-5 text-xs text-slate-400">
+        <p className="mt-5 text-xs text-muted">
           Dashboard data is loaded from your Neon Database.
           Delivered Sales represents delivered order
           values, not necessarily received payments.

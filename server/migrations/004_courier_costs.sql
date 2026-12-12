@@ -10,13 +10,13 @@ ALTER TABLE public.orders
   ADD COLUMN IF NOT EXISTS return_collected numeric(12, 2) NOT NULL DEFAULT 0;
 
 -- Store-wide settings (courier rates etc.)
-CREATE TABLE IF NOT EXISTS public.lumiso_settings (
+CREATE TABLE IF NOT EXISTS public.si_shop_settings (
   key text PRIMARY KEY,
   value jsonb NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT NOW()
 );
 
-INSERT INTO public.lumiso_settings (key, value)
+INSERT INTO public.si_shop_settings (key, value)
 VALUES (
   'courier_costs',
   '{"insideDhaka": 60, "outsideDhaka": 110, "returnCharge": 0, "codPercent": 1}'::jsonb

@@ -118,7 +118,7 @@ export const DEFAULT_COURIER_COSTS = {
 
 export async function getCourierCosts(pool) {
   const result = await pool.query(
-    "SELECT value FROM public.lumiso_settings WHERE key = 'courier_costs'"
+    "SELECT value FROM public.si_shop_settings WHERE key = 'courier_costs'"
   );
   return { ...DEFAULT_COURIER_COSTS, ...(result.rows[0]?.value || {}) };
 }
@@ -201,7 +201,7 @@ export function registerFinanceRoutes(app, pool, requireAdmin) {
 
       await pool.query(
         `
-        INSERT INTO public.lumiso_settings (key, value, updated_at)
+        INSERT INTO public.si_shop_settings (key, value, updated_at)
         VALUES ('courier_costs', $1::jsonb, NOW())
         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
         `,

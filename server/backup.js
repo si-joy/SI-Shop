@@ -1,4 +1,4 @@
-// LUMISO DATABASE BACKUP
+// SI SHOP DATABASE BACKUP
 // Run: npm run backup
 // Saves every business table to backups/si-shop-backup-YYYY-MM-DD_HH-MM.json
 // Keep this file safe (Google Drive etc.). It contains customer data.
@@ -20,15 +20,15 @@ const TABLES = [
   "orders",
   "order_items",
   "order_status_history",
-  "lumiso_customers",
-  "lumiso_customer_orders",
+  "si_shop_customers",
+  "si_shop_customer_orders",
   "customer_profiles",
   "suppliers",
   "purchases",
   "purchase_items",
   "stock_movements",
   "expenses",
-  "lumiso_settings",
+  "si_shop_settings",
 ];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 1 });

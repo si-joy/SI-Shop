@@ -36,32 +36,32 @@ export const ENTRY_TYPES = {
     short: "Borrowed",
     help: "They gave me money",
     icon: ArrowDownLeft,
-    color: "text-red-600",
-    chip: "bg-red-50 text-red-700",
+    color: "text-danger",
+    chip: "bg-danger-soft text-danger",
   },
   repaid: {
     label: "I paid back",
     short: "Paid back",
     help: "I returned their money",
     icon: ArrowUpRight,
-    color: "text-green-700",
-    chip: "bg-green-50 text-green-700",
+    color: "text-success",
+    chip: "bg-success-soft text-success",
   },
   lent: {
     label: "I lent",
     short: "Lent",
     help: "I gave them money",
     icon: ArrowUpRight,
-    color: "text-indigo-600",
-    chip: "bg-indigo-50 text-indigo-700",
+    color: "text-brand",
+    chip: "bg-hover text-brand",
   },
   received: {
     label: "Got paid back",
     short: "Got back",
     help: "They returned my money",
     icon: ArrowDownLeft,
-    color: "text-green-700",
-    chip: "bg-green-50 text-green-700",
+    color: "text-success",
+    chip: "bg-success-soft text-success",
   },
 };
 
@@ -80,7 +80,7 @@ function BalanceBadge({ person, size = "sm" }) {
   const net = owesMe - iOwe;
 
   if (iOwe === 0 && owesMe === 0) {
-    return <span className={`shrink-0 rounded-full bg-slate-100 font-bold text-slate-500 ${pad}`}>Settled</span>;
+    return <span className={`shrink-0 rounded-full bg-subtle font-bold text-muted ${pad}`}>Settled</span>;
   }
 
   const both = iOwe > 0 && owesMe > 0;
@@ -88,14 +88,14 @@ function BalanceBadge({ person, size = "sm" }) {
   return (
     <div className="flex shrink-0 flex-col items-end gap-0.5">
       {net === 0 ? (
-        <span className={`rounded-full bg-slate-100 font-bold text-slate-600 ${pad}`}>Even after cut-off</span>
+        <span className={`rounded-full bg-subtle font-bold text-secondary ${pad}`}>Even after cut-off</span>
       ) : net < 0 ? (
-        <span className={`rounded-full bg-red-50 font-bold text-red-700 ${pad}`}>You owe {formatMoney(-net)}</span>
+        <span className={`rounded-full bg-danger-soft font-bold text-danger ${pad}`}>You owe {formatMoney(-net)}</span>
       ) : (
-        <span className={`rounded-full bg-green-50 font-bold text-green-700 ${pad}`}>Owes you {formatMoney(net)}</span>
+        <span className={`rounded-full bg-success-soft font-bold text-success ${pad}`}>Owes you {formatMoney(net)}</span>
       )}
       {both && (
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] text-muted">
           {formatMoney(iOwe)} − {formatMoney(owesMe)}
         </span>
       )}
@@ -134,19 +134,19 @@ function PersonForm({ person, onClose, onSaved }) {
   return (
     <Modal title={person ? "Edit person" : "Add person"} onClose={onClose}>
       <form onSubmit={save} className="space-y-4 text-sm">
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Name *
           <input required minLength={2} value={form.name} onChange={set("name")} className={inputClass} />
         </label>
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Phone
           <input type="tel" value={form.phone} onChange={set("phone")} className={inputClass} />
         </label>
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Note
           <textarea rows={2} value={form.note} onChange={set("note")} className={inputClass} />
         </label>
-        {error && <p className="font-semibold text-red-600">{error}</p>}
+        {error && <p className="font-semibold text-danger">{error}</p>}
         <button type="submit" disabled={saving} className={`${primaryButton} w-full`}>
           {saving ? "Saving..." : "Save"}
         </button>
@@ -205,7 +205,7 @@ function EntryForm({ people, person, presetType = "borrowed", onClose, onSaved }
     <Modal title={person ? `New entry — ${person.name}` : "New entry"} onClose={onClose}>
       <form onSubmit={save} className="space-y-4 text-sm">
         {!person && (
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             Person *
             <select
               required
@@ -226,8 +226,8 @@ function EntryForm({ people, person, presetType = "borrowed", onClose, onSaved }
         )}
 
         {addingPerson && (
-          <div className="grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
-            <label className="block font-semibold text-slate-700">
+          <div className="grid gap-3 rounded-xl bg-background p-3 sm:grid-cols-2">
+            <label className="block font-semibold text-secondary">
               Name *
               <input
                 required
@@ -237,7 +237,7 @@ function EntryForm({ people, person, presetType = "borrowed", onClose, onSaved }
                 className={inputClass}
               />
             </label>
-            <label className="block font-semibold text-slate-700">
+            <label className="block font-semibold text-secondary">
               Phone
               <input
                 type="tel"
@@ -250,7 +250,7 @@ function EntryForm({ people, person, presetType = "borrowed", onClose, onSaved }
         )}
 
         <fieldset>
-          <legend className="font-semibold text-slate-700">What happened? *</legend>
+          <legend className="font-semibold text-secondary">What happened? *</legend>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
             {Object.entries(ENTRY_TYPES).map(([key, meta]) => {
               const Icon = meta.icon;
@@ -262,21 +262,21 @@ function EntryForm({ people, person, presetType = "borrowed", onClose, onSaved }
                   onClick={() => setType(key)}
                   aria-pressed={active}
                   className={`rounded-xl border p-2.5 text-left transition ${
-                    active ? "border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600" : "border-slate-200 hover:border-slate-300"
+                    active ? "border-indigo-600 bg-hover ring-1 ring-indigo-600" : "border-line hover:border-slate-300"
                   }`}
                 >
                   <span className={`flex items-center gap-1.5 font-bold ${meta.color}`}>
                     <Icon size={15} />
                     {meta.label}
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500">{meta.help}</span>
+                  <span className="mt-0.5 block text-xs text-muted">{meta.help}</span>
                 </button>
               );
             })}
           </div>
         </fieldset>
 
-        <label className="block font-semibold text-slate-700">
+        <label className="block font-semibold text-secondary">
           Amount (৳) *
           <input
             required
@@ -291,12 +291,12 @@ function EntryForm({ people, person, presetType = "borrowed", onClose, onSaved }
         </label>
 
         {due !== null && (
-          <div className="-mt-2 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs">
-            <span className="text-slate-600">
-              Still due: <strong className="text-slate-900">{formatMoney(due)}</strong>
+          <div className="-mt-2 flex items-center justify-between rounded-xl bg-background px-3 py-2 text-xs">
+            <span className="text-secondary">
+              Still due: <strong className="text-foreground">{formatMoney(due)}</strong>
             </span>
             {due > 0 && (
-              <button type="button" onClick={() => setAmount(String(due))} className="font-bold text-indigo-600">
+              <button type="button" onClick={() => setAmount(String(due))} className="font-bold text-brand">
                 Use full amount
               </button>
             )}
@@ -304,17 +304,17 @@ function EntryForm({ people, person, presetType = "borrowed", onClose, onSaved }
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             Date
             <input type="date" value={date} max={today()} onChange={(event) => setDate(event.target.value)} className={inputClass} />
           </label>
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             Note
             <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Optional" className={inputClass} />
           </label>
         </div>
 
-        {error && <p role="alert" className="font-semibold text-red-600">{error}</p>}
+        {error && <p role="alert" className="font-semibold text-danger">{error}</p>}
 
         <button type="submit" disabled={saving} className={`${primaryButton} w-full`}>
           {saving ? "Saving..." : "Save entry"}
@@ -329,8 +329,8 @@ function ConfirmDelete({ title, text, onCancel, onConfirm }) {
   const [error, setError] = useState("");
   return (
     <Modal title={title} onClose={() => !busy && onCancel()}>
-      <p className="text-sm leading-6 text-slate-600">{text}</p>
-      {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
+      <p className="text-sm leading-6 text-secondary">{text}</p>
+      {error && <p role="alert" className="mt-3 text-sm font-semibold text-danger">{error}</p>}
       <div className="mt-5 flex gap-2">
         <button type="button" disabled={busy} onClick={onCancel} className={`${secondaryButton} flex-1`}>
           Keep
@@ -432,37 +432,37 @@ function LoanList() {
 
         {/* TOTALS */}
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          <div className="rounded-2xl border border-red-100 bg-white p-4 shadow-sm sm:p-5">
-            <p className="text-xs font-bold text-slate-500">I have to pay</p>
-            <p className="mt-1.5 text-lg font-extrabold text-red-600 sm:text-2xl">{formatMoney(totals?.i_owe)}</p>
-            <p className="mt-1 text-xs text-slate-500">
+          <div className="rounded-2xl border border-red-100 bg-surface p-4 shadow-sm sm:p-5">
+            <p className="text-xs font-bold text-muted">I have to pay</p>
+            <p className="mt-1.5 text-lg font-extrabold text-danger sm:text-2xl">{formatMoney(totals?.i_owe)}</p>
+            <p className="mt-1 text-xs text-muted">
               to {counts.owe} {counts.owe === 1 ? "person" : "people"}
               {totals && totals.pay_net !== totals.i_owe ? ` · after cut-off ${formatMoney(totals.pay_net)}` : ""}
             </p>
           </div>
-          <div className="rounded-2xl border border-green-100 bg-white p-4 shadow-sm sm:p-5">
-            <p className="text-xs font-bold text-slate-500">I will receive</p>
-            <p className="mt-1.5 text-lg font-extrabold text-green-700 sm:text-2xl">{formatMoney(totals?.owes_me)}</p>
-            <p className="mt-1 text-xs text-slate-500">
+          <div className="rounded-2xl border border-green-100 bg-surface p-4 shadow-sm sm:p-5">
+            <p className="text-xs font-bold text-muted">I will receive</p>
+            <p className="mt-1.5 text-lg font-extrabold text-success sm:text-2xl">{formatMoney(totals?.owes_me)}</p>
+            <p className="mt-1 text-xs text-muted">
               from {counts.owed} {counts.owed === 1 ? "person" : "people"}
               {totals && totals.receive_net !== totals.owes_me ? ` · after cut-off ${formatMoney(totals.receive_net)}` : ""}
             </p>
           </div>
-          <div className="col-span-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:col-span-1 sm:p-5">
-            <p className="text-xs font-bold text-slate-500">Overall</p>
-            <p className={`mt-1.5 text-lg font-extrabold sm:text-2xl ${net < 0 ? "text-red-600" : net > 0 ? "text-green-700" : "text-slate-900"}`}>
+          <div className="col-span-2 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:col-span-1 sm:p-5">
+            <p className="text-xs font-bold text-muted">Overall</p>
+            <p className={`mt-1.5 text-lg font-extrabold sm:text-2xl ${net < 0 ? "text-danger" : net > 0 ? "text-success" : "text-foreground"}`}>
               {net === 0 ? formatMoney(0) : `${net < 0 ? "−" : "+"}${formatMoney(Math.abs(net))}`}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted">
               {net < 0 ? "You owe more than you will receive" : net > 0 ? "You will receive more than you owe" : "Everything is even"}
             </p>
           </div>
         </div>
 
         {/* FILTERS */}
-        <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-          <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-            <Search size={17} className="text-slate-400" />
+        <div className="mt-5 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:p-4">
+          <label className="flex items-center gap-2 rounded-xl border border-line bg-background px-3 py-2.5">
+            <Search size={17} className="text-muted" />
             <input
               type="search"
               value={search}
@@ -483,7 +483,7 @@ function LoanList() {
                 type="button"
                 onClick={() => setFilter(key)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                  filter === key ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  filter === key ? "bg-action text-white" : "bg-subtle text-secondary hover:bg-hover"
                 }`}
               >
                 {label} <span className="opacity-70">{counts[key]}</span>
@@ -493,7 +493,7 @@ function LoanList() {
         </div>
 
         {/* PEOPLE */}
-        <section className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
           {loading ? (
             <Loading text="Loading loans..." />
           ) : people.length === 0 ? (
@@ -505,20 +505,20 @@ function LoanList() {
           ) : shown.length === 0 ? (
             <Empty icon={Search} title="Nobody here" text="Try another filter or search." />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-line">
               {shown.map((person) => (
                 <li key={person.id}>
                   <button
                     type="button"
                     onClick={() => navigate(`/admin/loans/${person.id}`)}
-                    className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition hover:bg-slate-50 sm:px-5 sm:py-4"
+                    className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition hover:bg-hover sm:px-5 sm:py-4"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-extrabold text-slate-600">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-subtle text-sm font-extrabold text-secondary">
                       {person.name.slice(0, 1).toUpperCase()}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold text-slate-900">{person.name}</span>
-                      <span className="block truncate text-xs text-slate-500">
+                      <span className="block truncate font-bold text-foreground">{person.name}</span>
+                      <span className="block truncate text-xs text-muted">
                         {person.phone || "No phone"} · {person.entry_count} {person.entry_count === 1 ? "entry" : "entries"}
                         {person.last_date ? ` · ${formatDate(person.last_date)}` : ""}
                       </span>
@@ -566,21 +566,21 @@ function SettleDialog({ person, onCancel, onDone }) {
 
   return (
     <Modal title="Cut off both sides?" onClose={() => !busy && onCancel()}>
-      <div className="space-y-1.5 rounded-xl bg-slate-50 p-3 text-sm">
-        <p className="flex justify-between"><span className="text-slate-500">You owe {person.name}</span><strong>{formatMoney(iOwe)}</strong></p>
-        <p className="flex justify-between"><span className="text-slate-500">{person.name} owes you</span><strong>{formatMoney(owesMe)}</strong></p>
-        <p className="flex justify-between border-t border-slate-200 pt-1.5"><span className="text-slate-500">Cancelled on both sides</span><strong>{formatMoney(cut)}</strong></p>
+      <div className="space-y-1.5 rounded-xl bg-background p-3 text-sm">
+        <p className="flex justify-between"><span className="text-muted">You owe {person.name}</span><strong>{formatMoney(iOwe)}</strong></p>
+        <p className="flex justify-between"><span className="text-muted">{person.name} owes you</span><strong>{formatMoney(owesMe)}</strong></p>
+        <p className="flex justify-between border-t border-line pt-1.5"><span className="text-muted">Cancelled on both sides</span><strong>{formatMoney(cut)}</strong></p>
         <p className="flex justify-between font-bold">
           <span>Left after cut-off</span>
-          <span className={iOwe > owesMe ? "text-red-600" : iOwe < owesMe ? "text-green-700" : ""}>
+          <span className={iOwe > owesMe ? "text-danger" : iOwe < owesMe ? "text-success" : ""}>
             {iOwe > owesMe ? `You pay ${formatMoney(iOwe - owesMe)}` : iOwe < owesMe ? `They pay ${formatMoney(owesMe - iOwe)}` : "Nothing"}
           </span>
         </p>
       </div>
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-muted">
         This adds “Paid back {formatMoney(cut)}” and “Got paid back {formatMoney(cut)}” to the history, marked “Cut off against each other”. Delete those two entries to undo it.
       </p>
-      {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm font-semibold text-danger">{error}</p>}
       <div className="mt-5 flex gap-2">
         <button type="button" disabled={busy} onClick={onCancel} className={`${secondaryButton} flex-1`}>Cancel</button>
         <button
@@ -639,8 +639,8 @@ function QuickPayment({ person, onSaved }) {
   const ready = Number(amount) > 0 && !saving;
 
   return (
-    <div className="mt-4 rounded-xl border border-slate-200 p-3">
-      <p className="text-xs font-bold text-slate-600">Record a payment</p>
+    <div className="mt-4 rounded-xl border border-line p-3">
+      <p className="text-xs font-bold text-secondary">Record a payment</p>
       <div className="mt-2 flex flex-col gap-2 sm:flex-row">
         <input
           type="number"
@@ -651,7 +651,7 @@ function QuickPayment({ person, onSaved }) {
           onChange={(event) => setAmount(event.target.value)}
           placeholder="Amount ৳"
           aria-label="Payment amount"
-          className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 sm:flex-1"
+          className="w-full min-w-0 rounded-xl border border-line px-3 py-2.5 text-sm outline-none focus:border-indigo-500 sm:flex-1"
         />
         <div className="grid grid-cols-2 gap-2 sm:flex">
           {iOwe > 0 && (
@@ -669,7 +669,7 @@ function QuickPayment({ person, onSaved }) {
               type="button"
               disabled={!ready}
               onClick={() => record("received")}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-40 sm:text-sm"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-action px-4 py-2.5 text-xs font-bold text-white hover:bg-action-hover disabled:opacity-40 sm:text-sm"
             >
               {saving === "received" ? "Saving..." : "They paid me"}
             </button>
@@ -677,9 +677,9 @@ function QuickPayment({ person, onSaved }) {
         </div>
       </div>
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-semibold text-red-600">{error}</p>
+        <p role="alert" className="mt-2 text-xs font-semibold text-danger">{error}</p>
       ) : (
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-[11px] text-muted">
           Type any amount, even part of it. It is taken off the balance; today&apos;s date is used.
         </p>
       )}
@@ -722,7 +722,7 @@ function LoanPerson({ id }) {
     return (
       <main className="px-3 py-3 sm:p-8 lg:p-10">
         <Notice error={error || "Person not found."} />
-        <Link to="/admin/loans" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-indigo-600">
+        <Link to="/admin/loans" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-brand">
           <ArrowLeft size={16} /> Back to loans
         </Link>
       </main>
@@ -735,33 +735,33 @@ function LoanPerson({ id }) {
   return (
     <main className="px-3 py-3 sm:p-8 lg:p-10">
       <div className="mx-auto max-w-3xl">
-        <Link to="/admin/loans" className="inline-flex items-center gap-1 text-sm font-bold text-indigo-600">
+        <Link to="/admin/loans" className="inline-flex items-center gap-1 text-sm font-bold text-brand">
           <ArrowLeft size={16} /> All loans
         </Link>
 
         {/* PERSON */}
-        <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <div className="mt-3 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-lg font-extrabold text-indigo-700">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-hover text-lg font-extrabold text-brand">
               {person.name.slice(0, 1).toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-lg font-extrabold text-slate-900 sm:text-xl">{person.name}</h2>
+              <h2 className="truncate text-lg font-extrabold text-foreground sm:text-xl">{person.name}</h2>
               {person.phone ? (
-                <a href={`tel:${person.phone}`} className="mt-0.5 inline-flex items-center gap-1 text-sm text-indigo-600">
+                <a href={`tel:${person.phone}`} className="mt-0.5 inline-flex items-center gap-1 text-sm text-brand">
                   <Phone size={13} /> {person.phone}
                 </a>
               ) : (
-                <p className="text-sm text-slate-400">No phone</p>
+                <p className="text-sm text-muted">No phone</p>
               )}
-              {person.note && <p className="mt-1 text-xs text-slate-500">{person.note}</p>}
+              {person.note && <p className="mt-1 text-xs text-muted">{person.note}</p>}
             </div>
             <div className="flex shrink-0 gap-1">
               <button
                 type="button"
                 onClick={() => setDialog({ kind: "edit" })}
                 aria-label="Edit person"
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                className="rounded-lg p-2 text-muted hover:bg-hover"
               >
                 <Pencil size={16} />
               </button>
@@ -769,7 +769,7 @@ function LoanPerson({ id }) {
                 type="button"
                 onClick={() => setDialog({ kind: "deletePerson" })}
                 aria-label="Delete person"
-                className="rounded-lg p-2 text-red-500 hover:bg-red-50"
+                className="rounded-lg p-2 text-red-500 hover:bg-danger-soft"
               >
                 <Trash2 size={16} />
               </button>
@@ -778,17 +778,17 @@ function LoanPerson({ id }) {
 
           {/* BALANCE */}
           <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <div className={`rounded-xl p-3 ${iOwe > 0 ? "bg-red-50" : "bg-slate-50"}`}>
-              <p className="text-xs font-bold text-slate-500">I have to pay</p>
-              <p className={`mt-1 text-lg font-extrabold ${iOwe > 0 ? "text-red-600" : "text-slate-400"}`}>{formatMoney(iOwe)}</p>
-              <p className="mt-0.5 text-[11px] text-slate-500">
+            <div className={`rounded-xl p-3 ${iOwe > 0 ? "bg-danger-soft" : "bg-background"}`}>
+              <p className="text-xs font-bold text-muted">I have to pay</p>
+              <p className={`mt-1 text-lg font-extrabold ${iOwe > 0 ? "text-danger" : "text-muted"}`}>{formatMoney(iOwe)}</p>
+              <p className="mt-0.5 text-[11px] text-muted">
                 Borrowed {formatMoney(person.borrowed)} · paid {formatMoney(person.repaid)}
               </p>
             </div>
-            <div className={`rounded-xl p-3 ${owesMe > 0 ? "bg-green-50" : "bg-slate-50"}`}>
-              <p className="text-xs font-bold text-slate-500">I will receive</p>
-              <p className={`mt-1 text-lg font-extrabold ${owesMe > 0 ? "text-green-700" : "text-slate-400"}`}>{formatMoney(owesMe)}</p>
-              <p className="mt-0.5 text-[11px] text-slate-500">
+            <div className={`rounded-xl p-3 ${owesMe > 0 ? "bg-success-soft" : "bg-background"}`}>
+              <p className="text-xs font-bold text-muted">I will receive</p>
+              <p className={`mt-1 text-lg font-extrabold ${owesMe > 0 ? "text-success" : "text-muted"}`}>{formatMoney(owesMe)}</p>
+              <p className="mt-0.5 text-[11px] text-muted">
                 Lent {formatMoney(person.lent)} · got back {formatMoney(person.received)}
               </p>
             </div>
@@ -796,24 +796,24 @@ function LoanPerson({ id }) {
 
           {/* CUT OFF (katakati) */}
           {iOwe > 0 && owesMe > 0 && (
-            <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
-              <p className="text-sm text-slate-700">
+            <div className="mt-3 rounded-xl border border-indigo-100 bg-hover/60 p-3">
+              <p className="text-sm text-secondary">
                 After cutting both sides:{" "}
                 {iOwe > owesMe ? (
-                  <strong className="text-red-600">you pay {formatMoney(iOwe - owesMe)}</strong>
+                  <strong className="text-danger">you pay {formatMoney(iOwe - owesMe)}</strong>
                 ) : iOwe < owesMe ? (
-                  <strong className="text-green-700">{person.name} pays you {formatMoney(owesMe - iOwe)}</strong>
+                  <strong className="text-success">{person.name} pays you {formatMoney(owesMe - iOwe)}</strong>
                 ) : (
-                  <strong className="text-slate-900">nobody owes anything</strong>
+                  <strong className="text-foreground">nobody owes anything</strong>
                 )}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">
+              <p className="mt-0.5 text-[11px] text-muted">
                 {formatMoney(iOwe)} you owe − {formatMoney(owesMe)} they owe
               </p>
               <button
                 type="button"
                 onClick={() => setDialog({ kind: "settle" })}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-action px-3 py-2 text-xs font-bold text-white hover:bg-action-hover"
               >
                 Cut off {formatMoney(Math.min(iOwe, owesMe))} now
               </button>
@@ -841,7 +841,7 @@ function LoanPerson({ id }) {
                   disabled={disabled}
                   onClick={() => setDialog({ kind: "entry", type: key })}
                   title={disabled ? "Nothing due" : meta.help}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm ${meta.color}`}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-line px-3 py-2.5 text-xs font-bold transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm ${meta.color}`}
                 >
                   <Icon size={15} />
                   {meta.label}
@@ -854,14 +854,14 @@ function LoanPerson({ id }) {
         <Notice error={error} success={success} />
 
         {/* HISTORY */}
-        <section className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <h3 className="border-b border-slate-100 px-4 py-3 text-sm font-extrabold text-slate-900 sm:px-5">
-            History <span className="font-semibold text-slate-400">({entries.length})</span>
+        <section className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+          <h3 className="border-b border-line px-4 py-3 text-sm font-extrabold text-foreground sm:px-5">
+            History <span className="font-semibold text-muted">({entries.length})</span>
           </h3>
           {entries.length === 0 ? (
             <Empty icon={HandCoins} title="No entries yet" text="Use the buttons above to add the first loan." />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-line">
               {entries.map((entry) => {
                 const meta = ENTRY_TYPES[entry.type];
                 const Icon = meta.icon;
@@ -871,8 +871,8 @@ function LoanPerson({ id }) {
                       <Icon size={16} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-bold text-slate-900">{meta.label}</span>
-                      <span className="block truncate text-xs text-slate-500">
+                      <span className="block text-sm font-bold text-foreground">{meta.label}</span>
+                      <span className="block truncate text-xs text-muted">
                         {formatDate(entry.entry_date)}
                         {entry.note ? ` · ${entry.note}` : ""}
                       </span>
@@ -882,7 +882,7 @@ function LoanPerson({ id }) {
                       type="button"
                       onClick={() => setDialog({ kind: "deleteEntry", entry })}
                       aria-label="Delete entry"
-                      className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      className="shrink-0 rounded-lg p-1.5 text-muted hover:bg-danger-soft hover:text-danger"
                     >
                       <Trash2 size={15} />
                     </button>

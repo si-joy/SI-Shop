@@ -42,12 +42,12 @@ export default function CustomerAccountBox({ phone }) {
   if (account === undefined) return null;
 
   return (
-    <div className="rounded-xl border border-slate-200 p-4 text-sm">
-      <p className="flex items-center gap-2 font-semibold text-slate-800">
+    <div className="rounded-xl border border-line p-4 text-sm">
+      <p className="flex items-center gap-2 font-semibold text-foreground">
         <KeyRound size={16} />
         Website account
       </p>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-muted">
         {account
           ? `Created ${formatDate(account.created_at)}${account.last_login_at ? ` · last login ${formatDate(account.last_login_at)}` : ""} · ${account.verified ? "number verified (sees all orders)" : "not verified yet (sees only its own orders)"}`
           : "No account yet. You can create one by setting a password."}
@@ -72,8 +72,8 @@ export default function CustomerAccountBox({ phone }) {
         </button>
       </div>
 
-      {message && <p className="mt-2 text-xs font-semibold text-green-700">{message}</p>}
-      {error && <p className="mt-2 text-xs font-semibold text-red-600">{error}</p>}
+      {message && <p className="mt-2 text-xs font-semibold text-success">{message}</p>}
+      {error && <p className="mt-2 text-xs font-semibold text-danger">{error}</p>}
     </div>
   );
 }

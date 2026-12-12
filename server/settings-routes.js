@@ -14,7 +14,7 @@ export function registerSettingsRoutes(app, pool, requireAdmin) {
   app.get("/api/admin/settings/thank-you-card", requireAdmin, async (req, res) => {
     try {
       const result = await pool.query(
-        "SELECT value FROM public.lumiso_settings WHERE key = 'thank_you_card'"
+        "SELECT value FROM public.si_shop_settings WHERE key = 'thank_you_card'"
       );
       return res.json({ success: true, card: { ...DEFAULT_CARD, ...(result.rows[0]?.value || {}) } });
     } catch (error) {
@@ -40,7 +40,7 @@ export function registerSettingsRoutes(app, pool, requireAdmin) {
     try {
       await pool.query(
         `
-        INSERT INTO public.lumiso_settings (key, value, updated_at)
+        INSERT INTO public.si_shop_settings (key, value, updated_at)
         VALUES ('thank_you_card', $1::jsonb, NOW())
         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
         `,

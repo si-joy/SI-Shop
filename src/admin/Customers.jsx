@@ -8,12 +8,12 @@ import CustomerAccountBox from "./CustomerAccountBox";
 import { Empty, Loading, Modal, Notice, PageHeader, StatCard, inputClass, primaryButton, secondaryButton } from "./ui";
 
 export const badgeStyles = {
-  new: { label: "New", className: "bg-indigo-50 text-indigo-700" },
-  repeat: { label: "Repeat", className: "bg-green-50 text-green-700" },
+  new: { label: "New", className: "bg-hover text-brand" },
+  repeat: { label: "Repeat", className: "bg-success-soft text-success" },
   vip: { label: "VIP", className: "bg-purple-50 text-purple-700" },
-  risky: { label: "Risky", className: "bg-amber-50 text-amber-700" },
-  blocked: { label: "Blocked", className: "bg-red-50 text-red-700" },
-  normal: { label: "Customer", className: "bg-slate-100 text-slate-600" },
+  risky: { label: "Risky", className: "bg-warning-soft text-warning" },
+  blocked: { label: "Blocked", className: "bg-danger-soft text-danger" },
+  normal: { label: "Customer", className: "bg-subtle text-secondary" },
 };
 
 const tags = [
@@ -78,23 +78,23 @@ function CustomerDetails({ phone, onClose, onSaved }) {
 
   return (
     <Modal title={c ? c.name : "Customer"} onClose={onClose} wide>
-      {error && <p className="mb-3 text-sm font-semibold text-red-600">{error}</p>}
+      {error && <p className="mb-3 text-sm font-semibold text-danger">{error}</p>}
       {!data && !error && <Loading />}
       {c && (
         <div className="space-y-5 text-sm">
           <div className="flex flex-wrap items-center gap-3">
             <CustomerBadge badge={c.badge} />
-            <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1 font-semibold text-indigo-600">
+            <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1 font-semibold text-brand">
               <Phone size={14} />
               {c.phone}
             </a>
-            <a href={`https://wa.me/88${c.phone}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-green-700">
+            <a href={`https://wa.me/88${c.phone}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-success">
               <MessageCircle size={14} />
               WhatsApp
             </a>
           </div>
 
-          <p className="text-slate-600">
+          <p className="text-secondary">
             {c.address}, {[c.upazila, c.district].filter(Boolean).join(", ")}
           </p>
 
@@ -106,8 +106,8 @@ function CustomerDetails({ phone, onClose, onSaved }) {
               ["Cancelled (before sending)", c.cancelled_count],
               ["Total spent (delivered)", formatMoney(c.total_spent)],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-slate-50 p-3">
-                <p className="text-xs text-slate-500">{label}</p>
+              <div key={label} className="rounded-xl bg-background p-3">
+                <p className="text-xs text-muted">{label}</p>
                 <p className="mt-1 text-lg font-extrabold">{value}</p>
               </div>
             ))}
@@ -115,22 +115,22 @@ function CustomerDetails({ phone, onClose, onSaved }) {
 
           <div>
             <p className="font-bold">Order history</p>
-            <div className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
+            <div className="mt-2 divide-y divide-line rounded-xl border border-line">
               {data.orders.map((order) => (
                 <Link
                   key={order.id}
                   to={`/admin/orders/${order.id}`}
-                  className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-slate-50"
+                  className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-hover"
                 >
                   <div>
                     <p className="font-semibold">{order.products || "—"}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted">
                       {formatDate(order.created_at)} · #{String(order.id).slice(0, 8)}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="font-bold">{formatMoney(order.total)}</p>
-                    <p className="text-xs capitalize text-slate-500">{order.status}</p>
+                    <p className="text-xs capitalize text-muted">{order.status}</p>
                   </div>
                 </Link>
               ))}
@@ -138,7 +138,7 @@ function CustomerDetails({ phone, onClose, onSaved }) {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block font-semibold text-slate-700">
+            <label className="block font-semibold text-secondary">
               Tag
               <select value={tag} onChange={(event) => setTag(event.target.value)} className={inputClass}>
                 {tags.map((t) => (
@@ -148,14 +148,14 @@ function CustomerDetails({ phone, onClose, onSaved }) {
                 ))}
               </select>
             </label>
-            <label className="block font-semibold text-slate-700">
+            <label className="block font-semibold text-secondary">
               Note
               <input value={note} maxLength={1000} onChange={(event) => setNote(event.target.value)} className={inputClass} />
             </label>
           </div>
 
           {tag === "blocked" && (
-            <p className="rounded-xl bg-red-50 p-3 text-xs text-red-700">
+            <p className="rounded-xl bg-danger-soft p-3 text-xs text-danger">
               Blocked numbers cannot place new orders on the website.
             </p>
           )}
@@ -233,9 +233,9 @@ export default function Customers() {
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <label className="flex min-w-[220px] flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 sm:max-w-md">
-            <Search size={18} className="text-slate-400" />
+        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+          <label className="flex min-w-[220px] flex-1 items-center gap-3 rounded-xl border border-line bg-background px-4 py-3 sm:max-w-md">
+            <Search size={18} className="text-muted" />
             <input
               type="search"
               value={query}
@@ -254,14 +254,14 @@ export default function Customers() {
               key={value}
               type="button"
               onClick={() => setFilter(value)}
-              className={`rounded-lg px-4 py-2 text-xs font-bold ${filter === value ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-indigo-50"}`}
+              className={`rounded-lg px-4 py-2 text-xs font-bold ${filter === value ? "bg-action text-white" : "bg-subtle text-secondary hover:bg-hover"}`}
             >
               {label}
             </button>
           ))}
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
           {loading ? (
             <Loading text="Loading customers..." />
           ) : visible.length === 0 ? (
@@ -269,7 +269,7 @@ export default function Customers() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-background text-xs uppercase text-muted">
                   <tr>
                     <th className="p-4">Customer</th>
                     <th className="p-4">Phone</th>
@@ -282,20 +282,20 @@ export default function Customers() {
                     <th className="p-4" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {visible.map((c) => (
-                    <tr key={c.phone} className="cursor-pointer hover:bg-slate-50/70" onClick={() => setViewing(c.phone)}>
+                    <tr key={c.phone} className="cursor-pointer hover:bg-hover/70" onClick={() => setViewing(c.phone)}>
                       <td className="p-4">
-                        <p className="font-semibold text-slate-900">{c.name}</p>
-                        <p className="text-xs text-slate-500">{c.district}</p>
+                        <p className="font-semibold text-foreground">{c.name}</p>
+                        <p className="text-xs text-muted">{c.district}</p>
                       </td>
                       <td className="p-4">{c.phone}</td>
                       <td className="p-4 text-right">{c.order_count}</td>
                       <td className="p-4 text-right">{c.delivered_count}</td>
-                      <td className={`p-4 text-right ${c.returned_count ? "font-bold text-red-600" : ""}`}>
+                      <td className={`p-4 text-right ${c.returned_count ? "font-bold text-danger" : ""}`}>
                         {c.returned_count}
                       </td>
-                      <td className="p-4 text-right text-slate-500">{c.cancelled_count}</td>
+                      <td className="p-4 text-right text-muted">{c.cancelled_count}</td>
                       <td className="p-4 text-right font-bold">{formatMoney(c.total_spent)}</td>
                       <td className="p-4">{formatDate(c.last_order_at)}</td>
                       <td className="p-4">
@@ -309,7 +309,7 @@ export default function Customers() {
           )}
         </section>
 
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-muted">
           "Risky" is shown automatically when a customer returned 2 or more parcels and at least half of the parcels sent
           to them came back. Cancelling before sending is not counted.
         </p>

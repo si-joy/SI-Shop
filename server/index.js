@@ -18,6 +18,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { registerChatbotRoutes } from "./chatbot-routes.js";
 import { registerAdminProductRoutes } from "./admin-products-routes.js";
 import { registerInventoryRoutes } from "./inventory-routes.js";
 import { registerLoanRoutes } from "./loan-routes.js";
@@ -179,7 +180,7 @@ app.use(
     store: new PgSession({
       pool,
       schemaName: "public",
-      tableName: "lumiso_sessions",
+      tableName: "si_shop_sessions",
       createTableIfMissing: false,
       // Clear expired logins every 12 hours, not every 15 minutes:
       // each cleanup wakes the Neon database, which uses free compute hours.
@@ -225,7 +226,7 @@ async function requireAdmin(req, res, next) {
         id,
         email,
         is_active
-      FROM public.lumiso_admin_accounts
+      FROM public.si_shop_admin_accounts
       WHERE id = ${req.session.adminId}
       LIMIT 1
     `;
@@ -309,7 +310,7 @@ app.post(
           email,
           password_hash,
           is_active
-        FROM public.lumiso_admin_accounts
+        FROM public.si_shop_admin_accounts
         WHERE email = ${email}
         LIMIT 1
       `;
@@ -474,6 +475,7 @@ registerAccountRoutes(app, pool, requireAdmin);
 
 // SETTINGS API (thank you card)
 registerSettingsRoutes(app, pool, requireAdmin);
+registerChatbotRoutes(app, pool, requireAdmin);
 
 // META PIXEL + CONVERSIONS API
 registerMetaRoutes(app, pool, requireAdmin);
@@ -486,7 +488,7 @@ const distPath = path.join(
   "dist"
 );
 
-if (existsSync(path.join(distPath, "index.html"))) {
+if (!process.env.VERCEL && existsSync(path.join(distPath, "index.html"))) {
   app.use(
     express.static(distPath, {
       index: false,
@@ -534,7 +536,7 @@ app.use((error, req, res, next) => {
   });
 });
 
-// START LUMISO BACKEND
+// START SI SHOP BACKEND
 // On Vercel the app runs as a serverless function (api/index.js),
 // so it must not open its own port there.
 export default app;

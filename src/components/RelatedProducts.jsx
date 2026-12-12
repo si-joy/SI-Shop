@@ -34,11 +34,11 @@ export default function RelatedProducts({ currentSlug }) {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
 
         <div>
-          <h2 className="text-2xl font-bold text-ink sm:text-3xl">
+          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
             You may also like
           </h2>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-muted">
             More products picked for you.
           </p>
         </div>
@@ -46,7 +46,7 @@ export default function RelatedProducts({ currentSlug }) {
         {/* VIEW ALL PRODUCTS */}
         <Link
           to="/shop"
-          className="inline-flex items-center gap-2 text-sm font-bold text-indigo-600 transition hover:gap-3"
+          className="inline-flex items-center gap-2 text-sm font-bold text-brand transition hover:gap-3"
         >
           View All Products
           <ArrowRight size={17} />
@@ -55,7 +55,7 @@ export default function RelatedProducts({ currentSlug }) {
       </div>
 
       {/* RELATED PRODUCTS GRID */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <div className="si-product-grid">
 
         {relatedProducts.map((product) => (
           <ProductCard

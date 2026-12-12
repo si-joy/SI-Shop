@@ -43,7 +43,7 @@ async function main() {
   const passwordHash = await bcrypt.hash(password, 12);
 
   await sql`
-    INSERT INTO public.lumiso_admin_accounts
+    INSERT INTO public.si_shop_admin_accounts
       (email, password_hash, is_active)
     VALUES
       (${normalizedEmail}, ${passwordHash}, true)

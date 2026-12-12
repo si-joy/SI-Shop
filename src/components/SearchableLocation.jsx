@@ -71,7 +71,7 @@ export default function SearchableLocation({
   return (
     <div ref={containerRef} className="relative min-w-0">
       {label && (
-        <label className="mb-1.5 block text-sm font-semibold text-slate-700 sm:mb-2">
+        <label className="mb-1.5 block text-sm font-semibold text-secondary sm:mb-2">
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
@@ -86,15 +86,15 @@ export default function SearchableLocation({
           setOpen((previous) => !previous);
           setQuery("");
         }}
-        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 text-left text-base transition sm:min-h-12 sm:px-4 sm:text-sm ${
+        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border bg-surface px-3.5 text-left text-base transition sm:min-h-12 sm:px-4 sm:text-sm ${
           open
             ? "border-indigo-500 ring-2 ring-indigo-100"
-            : "border-slate-200 hover:border-slate-300"
-        } disabled:cursor-not-allowed disabled:bg-slate-50`}
+            : "border-line hover:border-slate-300"
+        } disabled:cursor-not-allowed disabled:bg-background`}
       >
         <span
           className={`truncate ${
-            displayValue ? "text-slate-900" : "text-slate-400"
+            displayValue ? "text-foreground" : "text-muted"
           }`}
         >
           {displayValue || placeholder}
@@ -102,7 +102,7 @@ export default function SearchableLocation({
 
         <ChevronDown
           size={18}
-          className={`shrink-0 text-slate-400 transition-transform ${
+          className={`shrink-0 text-muted transition-transform ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -110,12 +110,12 @@ export default function SearchableLocation({
 
       {/* DROPDOWN */}
       {open && !disabled && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-line bg-surface shadow-xl">
 
           {/* SEARCH INPUT */}
-          <div className="border-b border-slate-100 p-3">
-            <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3">
-              <Search size={17} className="text-slate-400" />
+          <div className="border-b border-line p-3">
+            <div className="flex items-center gap-2 rounded-lg bg-background px-3">
+              <Search size={17} className="text-muted" />
 
               <input
                 ref={inputRef}
@@ -149,7 +149,7 @@ export default function SearchableLocation({
 }}
                 placeholder="বাংলা বা English-এ খুঁজুন..."
                 autoFocus
-                className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-slate-400 sm:text-sm"
+                className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-muted sm:text-sm"
               />
             </div>
           </div>
@@ -166,21 +166,21 @@ export default function SearchableLocation({
                 aria-selected={value === option.value}
                 key={option.value}
                 onClick={() => selectLocation(option.value)}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-600"
+                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-secondary transition hover:bg-hover hover:text-brand"
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <MapPin size={15} className="shrink-0 text-slate-400" />
+                  <MapPin size={15} className="shrink-0 text-muted" />
                   <span className="truncate">{option.label}</span>
                 </span>
 
                 {value === option.value && (
-                  <Check size={16} className="shrink-0 text-indigo-600" />
+                  <Check size={16} className="shrink-0 text-brand" />
                 )}
               </button>
             ))}
 
             {filteredOptions.length === 0 && (
-              <p className="px-3 py-3 text-center text-xs text-slate-400">
+              <p className="px-3 py-3 text-center text-xs text-muted">
                 কোনো Location পাওয়া যায়নি।
               </p>
             )}

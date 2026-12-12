@@ -31,3 +31,7 @@ dist-ssr
 backups/
 
 !.env.frontend.example
+
+.vercel/
+.workspace-archive/
+/release/

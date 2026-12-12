@@ -94,7 +94,7 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
     <Modal title="New Purchase (Stock In)" onClose={onClose} wide>
       <form onSubmit={save} className="space-y-5 text-sm">
         <div className="grid gap-4 sm:grid-cols-3">
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             Supplier
             <select value={supplierId} onChange={(event) => setSupplierId(event.target.value)} className={inputClass}>
               <option value="">— No supplier —</option>
@@ -107,20 +107,20 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
                 ))}
             </select>
           </label>
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             Purchase date
             <input type="date" required value={date} onChange={(event) => setDate(event.target.value)} className={inputClass} />
           </label>
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             Memo / invoice no.
             <input value={invoiceNo} maxLength={100} onChange={(event) => setInvoiceNo(event.target.value)} className={inputClass} />
           </label>
         </div>
 
         {suppliers.length === 0 && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             No suppliers yet.{" "}
-            <Link to="/admin/suppliers" className="font-bold text-indigo-600">
+            <Link to="/admin/suppliers" className="font-bold text-brand">
               Add a supplier
             </Link>{" "}
             (optional).
@@ -128,7 +128,7 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
         )}
 
         <div>
-          <p className="font-semibold text-slate-700">Products</p>
+          <p className="font-semibold text-secondary">Products</p>
           <div className="mt-2 space-y-2">
             {rows.map((row) => (
               <div key={row.key} className="grid grid-cols-[1fr_80px_110px_36px] items-center gap-2">
@@ -136,7 +136,7 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
                   required
                   value={row.product_id}
                   onChange={(event) => updateRow(row.key, "product_id", event.target.value)}
-                  className="rounded-xl border border-slate-200 p-2.5 outline-none focus:border-indigo-500"
+                  className="rounded-xl border border-line p-2.5 outline-none focus:border-indigo-500"
                 >
                   <option value="">Select product</option>
                   {products.map((p) => (
@@ -154,7 +154,7 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
                   placeholder="Qty"
                   value={row.quantity}
                   onChange={(event) => updateRow(row.key, "quantity", event.target.value)}
-                  className="rounded-xl border border-slate-200 p-2.5 outline-none focus:border-indigo-500"
+                  className="rounded-xl border border-line p-2.5 outline-none focus:border-indigo-500"
                 />
                 <input
                   type="number"
@@ -165,14 +165,14 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
                   placeholder="Unit cost ৳"
                   value={row.unit_cost}
                   onChange={(event) => updateRow(row.key, "unit_cost", event.target.value)}
-                  className="rounded-xl border border-slate-200 p-2.5 outline-none focus:border-indigo-500"
+                  className="rounded-xl border border-line p-2.5 outline-none focus:border-indigo-500"
                 />
                 <button
                   type="button"
                   aria-label="Remove row"
                   disabled={rows.length === 1}
                   onClick={() => setRows((previous) => previous.filter((r) => r.key !== row.key))}
-                  className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
+                  className="rounded-lg p-2 text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-30"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -182,7 +182,7 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
           <button
             type="button"
             onClick={() => setRows((previous) => [...previous, emptyRow()])}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-brand"
           >
             <Plus size={14} />
             Add another product
@@ -190,7 +190,7 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             Other cost (transport, packaging) ৳
             <input
               type="number"
@@ -201,28 +201,28 @@ function NewPurchase({ products, suppliers, onClose, onSaved }) {
               className={inputClass}
             />
           </label>
-          <label className="block font-semibold text-slate-700">
+          <label className="block font-semibold text-secondary">
             Note
             <input value={note} maxLength={1000} onChange={(event) => setNote(event.target.value)} className={inputClass} />
           </label>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-4">
-          <div className="flex justify-between text-slate-600">
+        <div className="rounded-xl bg-background p-4">
+          <div className="flex justify-between text-secondary">
             <span>Products cost</span>
             <strong>{formatMoney(itemsCost)}</strong>
           </div>
-          <div className="mt-1 flex justify-between text-slate-600">
+          <div className="mt-1 flex justify-between text-secondary">
             <span>Other cost</span>
             <strong>{formatMoney(otherCost)}</strong>
           </div>
-          <div className="mt-2 flex justify-between border-t border-slate-200 pt-2 text-base">
+          <div className="mt-2 flex justify-between border-t border-line pt-2 text-base">
             <span className="font-extrabold">Total purchase</span>
-            <strong className="text-indigo-600">{formatMoney(total)}</strong>
+            <strong className="text-brand">{formatMoney(total)}</strong>
           </div>
         </div>
 
-        {error && <p className="font-semibold text-red-600">{error}</p>}
+        {error && <p className="font-semibold text-danger">{error}</p>}
 
         <button type="submit" disabled={saving} className={`${primaryButton} w-full`}>
           {saving ? "Saving..." : "Save Purchase & Add Stock"}
@@ -247,26 +247,26 @@ function PurchaseDetails({ id, onClose }) {
 
   return (
     <Modal title="Purchase details" onClose={onClose} wide>
-      {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
       {!data && !error && <Loading />}
       {purchase && (
         <div className="text-sm">
           <div className="grid gap-3 sm:grid-cols-3">
             <p>
-              <span className="block text-slate-500">Supplier</span>
+              <span className="block text-muted">Supplier</span>
               <strong>{purchase.supplier_display_name || "—"}</strong>
             </p>
             <p>
-              <span className="block text-slate-500">Date</span>
+              <span className="block text-muted">Date</span>
               <strong>{formatDate(purchase.purchase_date)}</strong>
             </p>
             <p>
-              <span className="block text-slate-500">Memo / invoice</span>
+              <span className="block text-muted">Memo / invoice</span>
               <strong>{purchase.invoice_no || "—"}</strong>
             </p>
           </div>
           <table className="mt-5 w-full text-left">
-            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <thead className="border-b border-line text-xs uppercase text-muted">
               <tr>
                 <th className="py-2">Product</th>
                 <th className="py-2 text-right">Qty</th>
@@ -274,7 +274,7 @@ function PurchaseDetails({ id, onClose }) {
                 <th className="py-2 text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {data.items.map((item) => (
                 <tr key={item.id}>
                   <td className="py-3 font-semibold">{item.product_name}</td>
@@ -287,19 +287,19 @@ function PurchaseDetails({ id, onClose }) {
           </table>
           <div className="ml-auto mt-4 max-w-xs space-y-1">
             <p className="flex justify-between">
-              <span className="text-slate-500">Products</span>
+              <span className="text-muted">Products</span>
               {formatMoney(purchase.items_cost)}
             </p>
             <p className="flex justify-between">
-              <span className="text-slate-500">Other cost</span>
+              <span className="text-muted">Other cost</span>
               {formatMoney(purchase.other_cost)}
             </p>
-            <p className="flex justify-between border-t border-slate-200 pt-1 font-extrabold">
+            <p className="flex justify-between border-t border-line pt-1 font-extrabold">
               <span>Total</span>
               {formatMoney(purchase.total_cost)}
             </p>
           </div>
-          {purchase.note && <p className="mt-4 rounded-xl bg-slate-50 p-3 text-slate-600">{purchase.note}</p>}
+          {purchase.note && <p className="mt-4 rounded-xl bg-background p-3 text-secondary">{purchase.note}</p>}
         </div>
       )}
     </Modal>
@@ -374,7 +374,7 @@ export default function Purchases() {
           <StatCard label="Purchase entries" value={purchases.length} />
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
           {loading ? (
             <Loading text="Loading purchases..." />
           ) : purchases.length === 0 ? (
@@ -382,7 +382,7 @@ export default function Purchases() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[750px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-background text-xs uppercase text-muted">
                   <tr>
                     <th className="p-4">Date</th>
                     <th className="p-4">Supplier</th>
@@ -393,12 +393,12 @@ export default function Purchases() {
                     <th className="p-4" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {purchases.map((purchase) => (
-                    <tr key={purchase.id} className="hover:bg-slate-50/70">
+                    <tr key={purchase.id} className="hover:bg-hover/70">
                       <td className="p-4">{formatDate(purchase.purchase_date)}</td>
                       <td className="p-4 font-semibold">{purchase.supplier_display_name || "—"}</td>
-                      <td className="p-4 text-slate-600">{purchase.invoice_no || "—"}</td>
+                      <td className="p-4 text-secondary">{purchase.invoice_no || "—"}</td>
                       <td className="p-4 text-right">{purchase.item_count}</td>
                       <td className="p-4 text-right">{purchase.total_units}</td>
                       <td className="p-4 text-right font-bold">{formatMoney(purchase.total_cost)}</td>
@@ -406,7 +406,7 @@ export default function Purchases() {
                         <button
                           type="button"
                           onClick={() => setViewing(purchase.id)}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
                         >
                           <Eye size={14} />
                           View
